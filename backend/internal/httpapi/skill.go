@@ -1,7 +1,9 @@
 package httpapi
 
 import (
+	"campusclaw/internal/logging"
 	"errors"
+	"github.com/oklog/ulid/v2"
 	"net/http"
 	"strconv"
 	"strings"
@@ -27,9 +29,13 @@ func (s *Server) runSkill(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	skill, err := s.catalog.GetSkill(r.Context(), key)
-	if err != nil || !skill.Enabled || key != "grade" {
+	if err != nil || !skill.Enabled || (key != "grade" && key != "guide" && key != "explain") {
 		s.recordAudit(r, u, "skill.run", "skill", object, audit.StatusDenied, key, nil, nil, "not_found")
 		writeError(w, http.StatusNotFound, "not_found")
+		return
+	}
+	if key == "guide" || key == "explain" {
+		s.runHints(w, r, u, key)
 		return
 	}
 	var req skillRunRequest
@@ -45,7 +51,7 @@ func (s *Server) runSkill(w http.ResponseWriter, r *http.Request) {
 	started := time.Now()
 	task, result, _, err := s.grades.EnqueueGrade(r.Context(), actorOf(u), req.SubmissionID)
 	duration := int(time.Since(started).Milliseconds())
-	usage := map[string]any{"model": "local", "tokens": 0}
+	usage := map[string]any{"usage_status": "not_applicable"}
 	if err != nil {
 		code, status := "unavailable", audit.StatusFailure
 		if errors.Is(err, grading.ErrNotFound) {
@@ -53,7 +59,12 @@ func (s *Server) runSkill(w http.ResponseWriter, r *http.Request) {
 		} else if errors.Is(err, grading.ErrForbidden) {
 			code, status = "forbidden", audit.StatusDenied
 		}
-		s.recordAudit(r, u, "skill.run", "submission", object, status, key, &duration, usage, code)
+		if s.audit != nil {
+			if err := s.audit.Observe(r.Context(), ulid.Make().String(), audit.Entry{OperatorID: u.ID, OperatorUsername: u.Username, OperatorRole: u.Role, ClassID: u.ClassID, Operation: "skill.run", ObjectType: "submission", ObjectID: object, ResultStatus: status, SkillKey: key, DurationMS: &duration, Usage: usage, ErrorCode: code, RequestID: logging.RequestID(r.Context())}); err != nil {
+				writeError(w, 503, "unavailable")
+				return
+			}
+		}
 		mapGradeErr(w, err)
 		return
 	}
@@ -64,6 +75,7 @@ func (s *Server) runSkill(w http.ResponseWriter, r *http.Request) {
 	if task.Status == grading.StatusFailed || task.Status == grading.StatusDead {
 		resultStatus = audit.StatusFailure
 	}
+	usage["task_id"] = task.TaskID
 	s.recordAudit(r, u, "skill.run", "submission", object, resultStatus, key, &duration, usage, "")
 	writeGradeTaskResponse(w, task, result)
 }

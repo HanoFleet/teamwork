@@ -52,6 +52,13 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!["GET", "HEAD", "OPTIONS"].includes(method) && csrfToken && !headers.has("X-CSRF-Token")) {
     headers.set("X-CSRF-Token", csrfToken);
   }
+  if (method === "PATCH" && /^\/api\/(skills|assistants)\/[^/?]+$/.test(path) && !headers.has("X-CSRF-Nonce")) {
+    const query = new URLSearchParams({ method, path });
+    const issued = await api<{ nonce: string }>(`/api/csrf-nonce?${query}`, {
+      headers: { "X-CSRF-Token": csrfToken },
+    });
+    headers.set("X-CSRF-Nonce", issued.nonce);
+  }
   const res = await fetch(path, { ...init, headers, credentials: "include" });
   if (res.status === 401) {
     clearCSRFToken();

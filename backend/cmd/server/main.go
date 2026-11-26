@@ -1,7 +1,9 @@
 package main
 
 import (
+	"campusclaw/internal/metrics"
 	"context"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -56,6 +58,22 @@ func run(logger *slog.Logger) error {
 	auth.DummyHash()
 
 	api := httpapi.New(cfg, conn, logger)
+	if addr := os.Getenv("METRICS_ADDR"); addr != "" {
+		token := os.Getenv("METRICS_TOKEN")
+		if len(token) < 32 {
+			return fmt.Errorf("METRICS_TOKEN must contain at least 32 characters")
+		}
+		collector := &metrics.Collector{DB: conn, Token: token, BrokerURL: os.Getenv("RABBITMQ_MANAGEMENT_URL"), BrokerUser: os.Getenv("RABBITMQ_MANAGEMENT_USER"), BrokerPassword: os.Getenv("RABBITMQ_MANAGEMENT_PASSWORD")}
+		api.SetMetrics(collector)
+		ml, err := net.Listen("tcp", addr)
+		if err != nil {
+			return err
+		}
+		ms := &http.Server{Handler: collector, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
+		defer ms.Close()
+		go ms.Serve(ml)
+	}
+
 	if err := backfillIndex(ctx, api, logger); err != nil {
 		logger.Warn("knowledge_index_backfill", "event", "backfill", "reason", err.Error())
 	}

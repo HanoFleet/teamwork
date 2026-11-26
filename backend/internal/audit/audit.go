@@ -52,6 +52,19 @@ type Store struct {
 func NewStore(db *sql.DB) *Store { return &Store{db: db} }
 
 func (s *Store) Append(ctx context.Context, e Entry) error {
+	return appendEntry(ctx, s.db, e)
+}
+
+// AppendTx makes successful configuration auditing atomic with its mutation.
+func AppendTx(ctx context.Context, tx *sql.Tx, e Entry) error {
+	return appendEntry(ctx, tx, e)
+}
+
+type executor interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}
+
+func appendEntry(ctx context.Context, exec executor, e Entry) error {
 	username := truncate(strings.TrimSpace(e.OperatorUsername), 64)
 	if username == "" {
 		username = "anonymous"
@@ -89,7 +102,7 @@ func (s *Store) Append(ctx context.Context, e Entry) error {
 	if e.DurationMS != nil {
 		duration = *e.DurationMS
 	}
-	_, err = s.db.ExecContext(ctx, `
+	_, err = exec.ExecContext(ctx, `
 		INSERT INTO audit_logs (
 			occurred_at, operator_id, operator_username, operator_role, class_id,
 			operation, object_type, object_id, result_status, skill_key,

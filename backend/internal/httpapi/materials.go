@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"campusclaw/internal/chunk"
 	"campusclaw/internal/materials"
@@ -178,6 +179,14 @@ func (s *Server) uploadMaterial(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer file.Close()
+	title := materials.DisplayTitle(hdr.Filename)
+	if values, present := r.MultipartForm.Value["title"]; present {
+		if len(values) != 1 || !utf8.ValidString(values[0]) || strings.TrimSpace(values[0]) == "" || utf8.RuneCountInString(values[0]) > 255 {
+			writeError(w, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		title = values[0]
+	}
 	ext, allowed := materials.AllowedExt(hdr.Filename)
 	if !allowed {
 		writeError(w, http.StatusBadRequest, "invalid_file")
@@ -212,7 +221,6 @@ func (s *Server) uploadMaterial(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "unavailable")
 		return
 	}
-	title := materials.DisplayTitle(hdr.Filename)
 	now := time.Now().UTC()
 	tx, err := s.db.BeginTx(r.Context(), nil)
 	if err != nil {

@@ -18,6 +18,7 @@ try {
 }
 
 export default defineConfig({
+  outputDir: process.env.PHASE23_E2E_OUTPUT || "test-results",
   testDir: ".",
   testMatch: "*.spec.ts",
   timeout: 90_000,
@@ -25,6 +26,6 @@ export default defineConfig({
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:8080",
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
-    trace: "retain-on-failure",
+    trace: process.env.PHASE23_MANUAL_TRACE === "1" ? "off" : "retain-on-failure",
   },
 });

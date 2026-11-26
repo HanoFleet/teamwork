@@ -2,7 +2,7 @@
   "id": "csrf-skill",
   "kind": "csrf",
   "title": "CSRF 反例",
-  "precondition": "教师已登录。会话 Cookie 为 HttpOnly、SameSite=Lax。Cookie 写请求必须带 X-CSRF-Token。",
-  "operation": "PATCH /api/skills/grade：不带令牌一次，带令牌但 Origin 为 https://evil.example 一次，带正确令牌且 Origin 为本站一次。",
+  "precondition": "教师已登录。Cookie为HttpOnly/SameSite=Lax；会话CSRF token与绑定session/method/path的60秒一次性nonce分别验证。",
+  "operation": "实际Cookie PATCH覆盖缺值、无效、重放、跨用户/会话/路径、并发、过期、事务故障回滚和DB断连恢复；真实浏览器另源POST表单与跨源PATCH预检单列，独立HTTP恶意Origin PATCH必须实际403。",
   "expected": "缺令牌和跨源都返回 403，技能描述不变。正确令牌且同源返回 200。"
 }

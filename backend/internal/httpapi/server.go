@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"campusclaw/internal/metrics"
 	"context"
 	"crypto/subtle"
 	"database/sql"
@@ -21,13 +22,16 @@ import (
 	"campusclaw/internal/grading"
 	"campusclaw/internal/health"
 	"campusclaw/internal/logging"
+	"campusclaw/internal/mistakes"
 	"campusclaw/internal/qdrant"
 	"campusclaw/internal/retrieval"
+	"campusclaw/internal/solutionguidance"
 )
 
 const cookieName = "campusclaw_session"
 
 type User struct {
+	sessionID string
 	ID        int64
 	Username  string
 	Role      string
@@ -37,16 +41,19 @@ type User struct {
 }
 
 type Server struct {
-	cfg     config.Config
-	db      *sql.DB
-	limiter *auth.Limiter
-	mux     *http.ServeMux
-	retr    *retrieval.Service
-	grades  *grading.Service
-	catalog *catalog.Store
-	audit   *audit.Store
-	health  *health.Checker
-	logger  *slog.Logger
+	metrics  *metrics.Collector
+	cfg      config.Config
+	db       *sql.DB
+	limiter  *auth.Limiter
+	mux      *http.ServeMux
+	retr     *retrieval.Service
+	grades   *grading.Service
+	guidance *solutionguidance.Service
+	mistakes *mistakes.Service
+	catalog  *catalog.Store
+	audit    *audit.Store
+	health   *health.Checker
+	logger   *slog.Logger
 }
 
 func New(cfg config.Config, db *sql.DB, logger *slog.Logger) *Server {
@@ -71,12 +78,21 @@ func New(cfg config.Config, db *sql.DB, logger *slog.Logger) *Server {
 			Timeout:     2 * time.Second,
 		},
 	}
+	var selector solutionguidance.Model = solutionguidance.LocalModel{}
+	if !strings.HasPrefix(strings.ToLower(cfg.ChatURL), "local") {
+		selector = solutionguidance.GatewayModel{Chat: chat.New(cfg.ChatURL, cfg.ChatAPIKey, cfg.ChatModel)}
+	}
+	s.guidance = &solutionguidance.Service{Repo: s.grades.Store(), Catalog: s.catalog, Model: selector}
+	s.mistakes = &mistakes.Service{Guidance: s.guidance}
+	s.mux.HandleFunc("GET /api/submissions/{id}/grade-result", s.getGradeResult)
+	s.mux.HandleFunc("PATCH /api/submissions/{id}/grade-result", s.overrideGradeResult)
 	s.mux.HandleFunc("GET /live", s.live)
 	s.mux.HandleFunc("GET /health", s.ready)
 	s.mux.HandleFunc("GET /ready", s.ready)
 	s.mux.HandleFunc("POST /api/login", s.login)
 	s.mux.HandleFunc("POST /api/logout", s.logout)
 	s.mux.HandleFunc("GET /api/me", s.me)
+	s.mux.HandleFunc("GET /api/csrf-nonce", s.issueCSRFNonce)
 	s.mux.HandleFunc("GET /api/materials", s.listMaterials)
 	s.mux.HandleFunc("POST /api/materials", s.uploadMaterial)
 	s.mux.HandleFunc("GET /api/materials/{id}", s.getMaterial)
@@ -104,7 +120,12 @@ func (s *Server) Backfill(ctx context.Context) error {
 	return s.retr.Backfill(ctx)
 }
 
-func (s *Server) Handler() http.Handler { return logging.Middleware(s.mux, s.logger) }
+func (s *Server) Handler() http.Handler {
+	if s.metrics != nil {
+		return logging.Middleware(s.metrics.Middleware(s.mux), s.logger)
+	}
+	return logging.Middleware(s.mux, s.logger)
+}
 
 func (s *Server) live(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery != "" {
@@ -166,6 +187,7 @@ func (s *Server) currentUser(r *http.Request) (*User, bool, error) {
 		_, _ = s.db.ExecContext(r.Context(), `DELETE FROM sessions WHERE id=?`, sessionID)
 		return nil, viaBearer, errNoSession
 	}
+	u.sessionID = sessionID
 	return &u, viaBearer, nil
 }
 
@@ -266,3 +288,5 @@ func clientIP(r *http.Request) string {
 }
 
 var errNoSession = errors.New("no session")
+
+func (s *Server) SetMetrics(c *metrics.Collector) { s.metrics = c }

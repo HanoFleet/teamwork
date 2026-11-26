@@ -2,6 +2,7 @@ package chat
 
 import (
 	"bytes"
+	"campusclaw/internal/audit"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -167,6 +168,7 @@ func (h *HTTP) Complete(ctx context.Context, userQuery string, history []Message
 		return "", fmt.Errorf("chat gateway %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 	var parsed struct {
+		Usage   map[string]any `json:"usage"`
 		Choices []struct {
 			Message struct {
 				Content string `json:"content"`
@@ -176,6 +178,7 @@ func (h *HTTP) Complete(ctx context.Context, userQuery string, history []Message
 	if err := json.Unmarshal(body, &parsed); err != nil {
 		return "", err
 	}
+	audit.RecordUsage(ctx, h.model, parsed.Usage)
 	if len(parsed.Choices) == 0 || strings.TrimSpace(parsed.Choices[0].Message.Content) == "" {
 		return "", fmt.Errorf("empty chat response")
 	}

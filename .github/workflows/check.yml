@@ -18,10 +18,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: make check-security
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.11'
+      - name: Install pinned audit tool
+        run: |
+          GOTOOLCHAIN=go1.26.11 go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+          echo "GOVULNCHECK=$(go env GOPATH)/bin/govulncheck" >> "$GITHUB_ENV"
+      - name: Install locked browser tests
+        run: |
+          cd frontend/e2e
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
       - run: make check
+      - run: make check-security
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase23-gates
+          path: reports/remediation-batch02/phase-2.3/
+      - name: Stop owned gate project
+        if: always()
+        run: python scripts/phase23/environment.py stop ci-stop
 
   grade:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,6 +59,7 @@ jobs:
           retention-days: 7
 
   verify:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -53,6 +78,10 @@ jobs:
       - name: Playwright assignments page
         env:
           PLAYWRIGHT_CHANNEL: chrome
+          E2E_BASE_URL: http://127.0.0.1:8080
+          PHASE23_MANUAL_TRACE: '1'
+          PHASE23_REPORT_DIR: ../../reports/ci-browser
+          PHASE23_TRACE_TEMP: ../../reports/ci-browser.tmp.zip
         run: cd frontend/e2e && npx playwright test
       - name: Upload E2E artifacts
         if: always()
@@ -63,5 +92,24 @@ jobs:
           retention-days: 7
       - name: Cleanup
         if: always()
-        run: docker compose down -v
+        run: docker compose stop
+
+  delivery-candidate:
+    needs: [check, grade, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify OCI candidates
+        run: |
+          python3 scripts/verify_delivery.py build delivery-output --project "campusclaw-${GITHUB_RUN_ID}" --sha "$GITHUB_SHA"
+          python3 scripts/verify_delivery.py verify delivery-output --project "campusclaw-${GITHUB_RUN_ID}" --sha "$GITHUB_SHA"
+      - name: Require a clean scan of the exported candidate
+        run: |
+          python3 scripts/secret_scan.py --no-repository --image-tar delivery-output/api.tar --image-tar delivery-output/web.tar > delivery-output/image-scan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ github.sha }}
+          path: delivery-output/
+          retention-days: 7
 

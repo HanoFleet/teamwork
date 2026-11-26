@@ -19,6 +19,46 @@ BASE_SPECS = ROOT / "openspec" / "specs"
 
 # 每个活动 change 的专属检查项。新增 change 时必须在这里登记，避免漏检。
 CHANGE_RULES: dict[str, dict[str, object]] = {
+    "2026-11-26-prepare-delivery-pipeline": {
+        "capabilities": ["delivery-pipeline"],
+        "anchors": ["keyword", "400", "403", "404", "503", "180", "40"],
+        "min_tasks": 11,
+    },
+    "2026-11-25-prepare-skill-observability": {
+        "capabilities": ["skill-observability"],
+        "anchors": ["R017", "R030", "R051", "unknown", "60", "403", "503", "task_id"],
+        "min_tasks": 11,
+    },
+    "2026-11-24-prepare-guidance": {
+        "capabilities": ["solution-guidance"],
+        "anchors": ["R037", "R039", "hint_id", "503", "409"],
+        "min_tasks": 4,
+    },
+    "2026-11-24-prepare-override": {
+        "capabilities": ["teacher-grade-override"],
+        "anchors": ["R037", "R039", "revision", "409", "503"],
+        "min_tasks": 4,
+    },
+    "2026-11-24-prepare-mistakes": {
+        "capabilities": ["mistake-explanation"],
+        "anchors": ["R037", "R039", "hint_id", "503", "409"],
+        "min_tasks": 4,
+    },
+    "2026-11-24-prepare-retrieval-isolation": {
+        "capabilities": ["retrieval-isolation-regression"],
+        "anchors": ["R006", "R027", "class_id", "SQL", "Qdrant"],
+        "min_tasks": 2,
+    },
+    "2026-11-23-remediate-gate": {
+        "capabilities": ["platform-foundation"],
+        "anchors": ["make check", "make check-security", "400", "403", "404", "503"],
+        "min_tasks": 6,
+    },
+    "2026-11-23-remediate-security": {
+        "capabilities": ["security-hardening"],
+        "anchors": ["X-CSRF-Nonce", "60", "20", "<script>alert(1)</script>", "govulncheck"],
+        "min_tasks": 6,
+    },
     "2026-11-18-observe-enqueue-latency": {
         "capabilities": ["async-grading"],
         "anchors": ["100ms", "500ms", "20", "WARN", "enqueue-latency-v2"],

@@ -11,9 +11,10 @@ import (
 )
 
 type Actor struct {
-	ID      int64
-	Role    string
-	ClassID int64
+	Username string
+	ID       int64
+	Role     string
+	ClassID  int64
 }
 
 type Service struct {

@@ -1,0 +1,20 @@
+services:
+  api:
+    image: ${PHASE23_PROJECT}-api:${PHASE23_SHA}
+    build:
+      args:
+        GOPROXY: https://goproxy.cn,direct
+  worker:
+    image: ${PHASE23_PROJECT}-api:${PHASE23_SHA}
+    build:
+      args:
+        GOPROXY: https://goproxy.cn,direct
+  web:
+    image: ${PHASE23_PROJECT}-web:${PHASE23_SHA}
+    ports: !override
+      - "127.0.0.1:${WEB_PORT}:80"
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${PHASE23_SUBNET:?dedicated subnet is required}

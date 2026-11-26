@@ -30,9 +30,16 @@ def run(*, note, fail, call, login, mysql, compose, ENV) -> None:
             fail(f"{name} 映射了宿主端口")
     if not services.get("web", {}).get("ports"):
         fail("web 没有映射端口")
-    queues = compose("exec", "-T", "rabbitmq", "rabbitmqctl", "list_queues", "name", "durable")
+    # Ping/healthy does not imply queues are declared after a container rebuild.
+    # Check the real required queues, bounded below the old single 60s RPC.
+    required_queues=("grade.tasks", "grade.retry.1s", "grade.retry.2s", "grade.retry.4s", "grade.retry.8s", "grade.retry.16s", "grade.dead")
+    for _ in range(8):
+        queues = compose("exec", "-T", "rabbitmq", "rabbitmqctl", "list_queues", "--timeout", "5", "name", "durable", check=False)
+        if queues.returncode==0 and all(q in queues.stdout for q in required_queues):break
+        time.sleep(1)
+    if queues.returncode!=0:fail("RabbitMQ实际队列探测失败，未将ping当作拓扑就绪")
     text = queues.stdout
-    for name in ("grade.tasks", "grade.retry.1s", "grade.retry.2s", "grade.retry.4s", "grade.retry.8s", "grade.retry.16s", "grade.dead"):
+    for name in required_queues:
         if name not in text:
             fail(f"缺少队列 {name}：{text}")
     note("PASS RabbitMQ 队列 durable 且无宿主端口")

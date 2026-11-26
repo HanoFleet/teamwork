@@ -1,4 +1,4 @@
-.PHONY: up down logs check check-security acceptance grade
+.PHONY: up down logs check check-security check-security-assets acceptance grade
 
 up:
 	docker compose up --build -d --wait
@@ -9,11 +9,16 @@ down:
 logs:
 	docker compose logs -f api
 
+PYTHON ?= python
+
 check:
-	sh scripts/check.sh
+	$(PYTHON) scripts/phase23/gates.py check
 
 check-security:
-	python3 scripts/security_gate.py
+	$(PYTHON) scripts/phase23/gates.py security
+
+check-security-assets:
+	python3 scripts/security_gate.py --assets-only
 
 acceptance:
 	python3 scripts/acceptance.py

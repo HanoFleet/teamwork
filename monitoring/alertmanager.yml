@@ -1,0 +1,13 @@
+global:
+  resolve_timeout: 1m
+route:
+  receiver: isolated-test
+  group_by: [alertname, skill]
+  group_wait: 1s
+  group_interval: 5s
+  repeat_interval: 1h
+receivers:
+  - name: isolated-test
+    webhook_configs:
+      - url: http://receiver:8080/alerts
+        send_resolved: true

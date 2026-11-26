@@ -21,5 +21,8 @@ frontend/.dev-dist/
 # Browser runner state is local; immutable evidence uses an explicit snapshot name.
 **/.last-run.json
 
+# Local execution tools and dependency/build caches are never deliverables.
+**/.runtime/
+
 # Failed initial publication draft is retained locally as verification history.
 /tests/release/lesson9-v2.json

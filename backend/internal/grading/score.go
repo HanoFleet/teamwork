@@ -2,6 +2,7 @@ package grading
 
 import (
 	"bytes"
+	"campusclaw/internal/audit"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -22,6 +23,7 @@ const (
 type ScoreResult struct {
 	Score    float64
 	Feedback string
+	Usage    map[string]any
 	Sources  []string
 }
 
@@ -90,8 +92,9 @@ func Score(ctx context.Context, cfg config.Config, body string) (ScoreResult, er
 }
 
 type remoteGrade struct {
-	Score    float64 `json:"score"`
-	Feedback string  `json:"feedback"`
+	Usage    map[string]any `json:"usage"`
+	Score    float64        `json:"score"`
+	Feedback string         `json:"feedback"`
 }
 
 func scoreRemote(ctx context.Context, cfg config.Config, body string) (ScoreResult, error) {
@@ -130,10 +133,12 @@ func scoreRemote(ctx context.Context, cfg config.Config, body string) (ScoreResu
 	if err := json.Unmarshal(raw, &parsed); err != nil {
 		return ScoreResult{}, fmt.Errorf("%w: invalid json", ErrTransient)
 	}
+	audit.RecordUsage(ctx, cfg.ChatModel, parsed.Usage)
 	if parsed.Score < 0 || parsed.Score > 100 || strings.TrimSpace(parsed.Feedback) == "" {
 		return ScoreResult{}, fmt.Errorf("%w: invalid score payload", ErrTransient)
 	}
 	return ScoreResult{
+		Usage:    parsed.Usage,
 		Score:    parsed.Score,
 		Feedback: parsed.Feedback,
 		Sources:  []string{cfg.ChatModel},

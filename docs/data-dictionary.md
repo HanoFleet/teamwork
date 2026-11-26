@@ -2,6 +2,23 @@
 
 本文件是字段含义、约束、敏感级别和删除规则的唯一来源。结构变更必须同一提交更新本文件；`docs/standards/07-data.md` 只写规则，不重复字段定义。
 
+## Phase2.3追加：`csrf_nonces`
+
+来源：2026-11-23-remediate-security/配置写入的单次CSRF凭证；迁移仅追加db/csrf_migration.go，沿用已记录bootstrap例外。
+
+| 字段 | 类型/约束 | 含义与级别 |
+|---|---|---|
+| id | BIGINT AUTO_INCREMENT PRIMARY KEY | 内部标识 |
+| nonce_hash | CHAR(64) UNIQUE NOT NULL | 敏感；随机nonce的SHA256，仅服务端使用，原值从不落库 |
+| session_id | CHAR(64) FK sessions(id), ON DELETE CASCADE | 敏感；绑定现有会话，不能由请求身份字段代替 |
+| method | VARCHAR(8) | 当前仅PATCH |
+| resource_path | VARCHAR(255) | 规范化的skills/assistants配置路径 |
+| expires_at | DATETIME(6) | UTC，签发后60秒有效 |
+| consumed_at | DATETIME(6) NULL | 与业务写/成功审计同事务消费 |
+| created_at / updated_at | DATETIME(6) NOT NULL | UTC创建与消费时间 |
+
+索引(session_id,expires_at)，每会话最多20个有效未消费值。过期值在下次签发时清理；会话删除级联删除，失效判定不依赖是否物理清除。原值不进URL/日志/浏览器持久化。该表不是模型或第三方密钥库。
+
 ## 约定
 
 - 表名小写复数，字段 snake_case，时间统一 UTC `DATETIME`。
@@ -336,8 +353,30 @@
 
 ## 变更记录
 
+### Phase3.2追加结构（已批准四技能合同）
+
+`grade_results.score_source VARCHAR(16) NOT NULL DEFAULT 'model'`：model/teacher来源；`revision INT NOT NULL DEFAULT 1`：同submission/version人工CAS版本。`task_id CHAR(26)`扩为可空，只供未入队先人工创建结果；不伪造任务/outbox。旧结果默认回填model/revision=1，唯一键保持。
+
+`assignment_hint_catalogs`：assignment_id BIGINT主键/FK、problem_key VARCHAR(128)、hints_json JSON（1..3个id/text，文本1..500码点）、reviewed_by BIGINT可空/FK(users)、reviewed_at DATETIME可空、content_source VARCHAR(32)、created_at/updated_at DATETIME。只有本班teacher审核者与非空审核时间的目录可读取；缺/未审核/结构非法目录不调用模型。content_source=synthetic_test明确标识隔离测试模拟审核；真实内容未审核不启用。本阶段无公网配置/审核接口，教师服务端维护目录并承担语义责任，不能由AI自动签署。
+
+目录内容属内部教学数据，不含标准答案字段；正文和目录不进日志。目录由assignment_id关联作业归属，不接受客户端目录。受控目录不新增真实凭证字段。迁移追加于db/phase32.go，串行锁防止API/worker重复DDL；空库/旧库和重复执行另有测试记录。保留扩展schema回退，存在task_id=NULL时旧二进制不可盲目回退，不缩列、不删除人工结果。现阶段无作业删除API；未来删除须在对应合同中先处理目录外键及数据留存。
+
 | 日期 | 变更 | 迁移 |
 | --- | --- | --- |
 | 2026-10-28 | 初版：现有表 + `2026-10-14-upgrade-material-library` 新增/修改 | `0001`、`0002` |
 | 2026-11-05 | 第 8 课：新增 `submissions`、`grade_tasks`、`outbox_messages`、`grade_results`，扩展 `assignments` | `db.Migrate`（IF NOT EXISTS + ensureColumn） |
 | 2026-11-17 | 第 9 课：`sessions.csrf_token`、`audit_logs`，扩展 `assistants`/`skills` | `db.Migrate`（IF NOT EXISTS + ensureColumn + ensureIndex） |
+# Phase3.3 追加观测事实
+
+`skill_observations`为内部运行聚合事实，不提供应用用户直接查询入口；原七列审计仍在`audit_logs`且教师本班过滤/学生403不变。SQL落audit/metrics/db包。
+
+|字段|类型/约束|含义与敏感级别|
+|---|---|---|
+|logical_call_id|VARCHAR(64)，主键第1列|grade为task_id；guide/explain为服务端逻辑调用ID；内部受控关联，不作指标标签|
+|event_kind|VARCHAR(16)，主键第2列|当前写terminal，唯一逻辑终态|
+|skill_key|VARCHAR(16)，索引skill_key/result_status|仅grade/guide/explain，低基数内部元数据|
+|result_status|VARCHAR(16)|success/failure/denied；accepted/pending/running不计终态|
+|duration_ms|BIGINT NULL|grade逻辑创建至终态耗时；同步技能服务耗时；毫秒，不是HTTP入队耗时冒充模型耗时|
+|created_at|DATETIME(6)，时间索引|UTC事实写入时间|
+
+事实和对应七列审计同事务写入；唯一(logical_call_id,event_kind)在重投/重试/重启下防止重复。失败事务均回滚；原审计行不删。追加建表使用IF NOT EXISTS；应用回滚保留表及数据，不删历史卷。审计usage仅网关允许的token计数及服务端模型名，加受控关联元数据logical_call_id和event_kind=terminal，二者不作指标标签；usage_status为known/unknown/not_applicable，未知不填假0，未配置价格不推算费用。

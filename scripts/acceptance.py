@@ -23,9 +23,11 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECT = "campusclaw-acceptance"
-ENV_FILE = ROOT / ".env.acceptance"
-REPORT_DIR = ROOT / "reports" / f"teacher-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+PROJECT = os.environ.get("ACCEPTANCE_PROJECT", "campusclaw-acceptance")
+ENV_FILE = Path(os.environ.get("ACCEPTANCE_ENV_FILE", str(ROOT / ".env.acceptance")))
+REPORT_DIR = Path(os.environ.get("ACCEPTANCE_REPORT_DIR", str(ROOT / "reports" / f"teacher-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")))
+assert ENV_FILE.resolve().is_relative_to(ROOT), "env must stay in workspace"
+assert REPORT_DIR.resolve().is_relative_to(ROOT / "reports"), "report must stay in reports"
 CHECKS: list[dict] = []
 
 
@@ -79,7 +81,7 @@ def wait_for(path: str, status: int, timeout: int = 90) -> str:
 def write_env() -> None:
     values = {
         "WEB_PORT": str(free_port()),
-        "APP_VERSION": "v2.0.0-skeleton",
+        "APP_VERSION": os.environ.get("ACCEPTANCE_SOURCE_SHA", "v2.0.0-skeleton"),
         "SHUTDOWN_TIMEOUT_SECONDS": "10",
         "MYSQL_ROOT_PASSWORD": secrets.token_hex(24),
         "DB_NAME": "campusclaw_acceptance",
@@ -351,7 +353,10 @@ def main() -> int:
         code, body = call(teacher, "PATCH", "/api/skills/grade", {"description": "csrf"}, {"X-CSRF-Token": token, "Origin": "https://evil.example"})
         if code != 403:
             raise AssertionError(f"跨源 Origin 应 403，实际 {code} {body}")
-        code, body = call(teacher, "PATCH", "/api/skills/grade", {"description": "按本地规则评分"}, {"X-CSRF-Token": token, "Origin": BASE})
+        issued, nonce_body = call(teacher, "GET", "/api/csrf-nonce?" + urllib.parse.urlencode({"method": "PATCH", "path": "/api/skills/grade"}), headers={"X-CSRF-Token": token})
+        if issued != 200 or not nonce_body.get("nonce"):
+            raise AssertionError("同源合法请求未能取得一次性 nonce")
+        code, body = call(teacher, "PATCH", "/api/skills/grade", {"description": "按本地规则评分"}, {"X-CSRF-Token": token, "Origin": BASE, "X-CSRF-Nonce": nonce_body["nonce"]})
         if code != 200:
             raise AssertionError(f"同源 CSRF 应 200，实际 {code} {body}")
         return "无 token/跨源 403，同源 200"
@@ -444,6 +449,10 @@ def main() -> int:
 def write_report() -> None:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    source_origin = "git"
+    if not commit and os.environ.get("ACCEPTANCE_SOURCE_SHA"):
+        commit = os.environ["ACCEPTANCE_SOURCE_SHA"]
+        source_origin = "host-runner; container cannot resolve Windows worktree gitdir"
     dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.strip())
     passed = sum(1 for item in CHECKS if item["status"] == "passed")
     failed = sum(1 for item in CHECKS if item["status"] != "passed")
@@ -451,6 +460,7 @@ def write_report() -> None:
         "project": "CampusClaw 2.0 platform foundation",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "source_commit": commit,
+        "source_commit_origin": source_origin,
         "source_dirty": dirty,
         "environment": {
             "os": platform.platform(),
@@ -487,6 +497,9 @@ td,th{{border:1px solid #ccc;padding:6px;vertical-align:top}}code{{white-space:p
 
 
 def cleanup() -> None:
+    if os.environ.get("ACCEPTANCE_PRESERVE_DATA") == "1":
+        compose("stop", check=False, timeout=180)
+        return
     compose("down", "-v", "--remove-orphans", check=False, timeout=180)
     ENV_FILE.unlink(missing_ok=True)
 

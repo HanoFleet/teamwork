@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"campusclaw/internal/audit"
 	"encoding/json"
 	"errors"
 	"io"
@@ -84,6 +85,7 @@ func (s *Server) gradeSubmission(w http.ResponseWriter, r *http.Request) {
 	if mapGradeErr(w, err) {
 		return
 	}
+	s.recordAudit(r, u, "grade.enqueue", "task", task.TaskID, audit.StatusAccepted, "grade", nil, map[string]any{"usage_status": "not_applicable"}, "")
 	writeGradeTaskResponse(w, task, result)
 }
 
@@ -144,16 +146,22 @@ func (s *Server) getTask(w http.ResponseWriter, r *http.Request) {
 }
 
 func resultJSON(result *grading.Result) map[string]any {
+	sources := []string{"本地评分规则（关键词覆盖与篇幅）"}
+	if result.ScoreSource == "teacher" {
+		sources = []string{"教师人工评分"}
+	}
 	return map[string]any{
-		"score":     result.Score,
-		"feedback":  result.Feedback,
-		"sources":   []string{"本地评分规则（关键词覆盖与篇幅）"},
-		"graded_at": result.GradedAt.UTC().Format(time.RFC3339),
+		"score":        result.Score,
+		"score_source": result.ScoreSource,
+		"revision":     result.Revision,
+		"feedback":     result.Feedback,
+		"sources":      sources,
+		"graded_at":    result.GradedAt.UTC().Format(time.RFC3339),
 	}
 }
 
 func actorOf(u *User) grading.Actor {
-	return grading.Actor{ID: u.ID, Role: u.Role, ClassID: u.ClassID}
+	return grading.Actor{Username: u.Username, ID: u.ID, Role: u.Role, ClassID: u.ClassID}
 }
 
 func parsePositiveID(raw string) (int64, bool) {
@@ -178,6 +186,8 @@ func mapGradeErr(w http.ResponseWriter, err error) bool {
 		return false
 	}
 	switch {
+	case errors.Is(err, grading.ErrConflict):
+		writeError(w, http.StatusConflict, "version_conflict")
 	case errors.Is(err, grading.ErrInvalid):
 		writeError(w, http.StatusBadRequest, "invalid_request")
 	case errors.Is(err, grading.ErrForbidden):

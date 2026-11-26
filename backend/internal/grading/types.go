@@ -70,6 +70,8 @@ type Task struct {
 }
 
 type Result struct {
+	ScoreSource  string
+	Revision     int
 	SubmissionID int64
 	Version      int
 	Score        float64

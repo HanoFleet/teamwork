@@ -1,0 +1,126 @@
+{
+  "uid": "campusclaw-skills",
+  "title": "CampusClaw skills",
+  "schemaVersion": 41,
+  "version": 2,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Skill terminal calls (5m)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (skill) (campusclaw_skill_calls_total - campusclaw_skill_calls_total offset 5m)",
+          "legendFormat": "{{skill}} {{status}} {{route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data / unknown"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Skill failure and denied rate (5m)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum by (skill) (campusclaw_skill_calls_total{status=~\"failure|denied\"} - campusclaw_skill_calls_total{status=~\"failure|denied\"} offset 5m) / sum by (skill) (campusclaw_skill_calls_total - campusclaw_skill_calls_total offset 5m)) and on (skill) (sum by (skill) (campusclaw_skill_calls_total - campusclaw_skill_calls_total offset 5m) > 0)",
+          "legendFormat": "{{skill}} {{status}} {{route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data / unknown",
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP P95 seconds and broker queue depth",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(campusclaw_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "HTTP P95 {{route}}"
+        },
+        {
+          "refId": "B",
+          "expr": "campusclaw_broker_ready and on() (campusclaw_broker_up == 1)",
+          "legendFormat": "broker ready"
+        },
+        {
+          "refId": "C",
+          "expr": "campusclaw_broker_unacked and on() (campusclaw_broker_up == 1)",
+          "legendFormat": "broker unacked"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data / unknown",
+          "unit": "s"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "broker (ready|unacked)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

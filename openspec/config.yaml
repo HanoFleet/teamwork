@@ -5,8 +5,10 @@ context: |
   教师/学生角色、班级隔离、txt/md 上传、关键字/向量/混合检索、可追溯问答。
   浏览器只访问 Nginx，Nginx 反代 /api 与 /health 到 Go，Go 使用 MySQL 8 与 Qdrant。
   会话是 HttpOnly Cookie，班级只来自服务端会话；跨班、已删除、他人私有和不存在资源都返回同形 404。
-  标准启动方式只有 Docker Compose，只有 web 映射端口；/health 只报存活，/ready 检查依赖。
+  标准启动方式只有 Docker Compose，只有 web 映射端口；/live 只报存活，/health 与 /ready 检查依赖。
   工程规范在 docs/standards/，数据字典在 docs/data-dictionary.md；改代码前必须阅读。
-  当前活动 change 是 2026-10-14-upgrade-material-library；阶段一只写规约和工程规范，不改业务代码。
+  foundation、async-grading、安全加固已归档；四技能Phase3.2实现已内部签收。
+  当前整改活动 change 包括 2026-11-25-prepare-skill-observability；材料库change仍未实现。
   旧实现已打包到 archive/campusclaw-baseline.zip，基线标签 v2.0.0-baseline。
-  不做超级管理员，不让 AI 给作业打分；不引入外部队列、Redis 或对象存储。
+  既有异步批改通过RabbitMQ、outbox和独立worker执行；教师优先及逐资源授权不变。
+  Phase3.3仅grade/guide/explain观测；不做超级管理员，不引入Redis或对象存储。

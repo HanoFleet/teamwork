@@ -1,11 +1,13 @@
 package worker
 
 import (
+	"campusclaw/internal/audit"
 	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
 	"math/rand"
+	"strings"
 	"time"
 
 	"campusclaw/internal/config"
@@ -88,7 +90,10 @@ func (w *Worker) handle(ctx context.Context, msg amqp.Delivery) {
 		return
 	}
 	if _, err := w.store.GetResult(ctx, task.SubmissionID, task.SubmissionVersion); err == nil {
-		_ = w.store.MarkSucceeded(ctx, task, grading.ScoreResult{})
+		if err := w.store.MarkSucceeded(ctx, task, grading.ScoreResult{}); err != nil {
+			_ = msg.Nack(false, true)
+			return
+		}
 		_ = msg.Ack(false)
 		w.log("worker_result_exists", fields)
 		return
@@ -109,17 +114,31 @@ func (w *Worker) handle(ctx context.Context, msg amqp.Delivery) {
 		w.fail(ctx, msg, running, err, !errors.Is(err, grading.ErrNotFound), started)
 		return
 	}
-	scoreCtx, cancel := context.WithTimeout(ctx, w.cfg.GradeModelTimeout+w.cfg.GradeLocalDelay+time.Second)
+	callCtx, usageCapture := audit.Capture(ctx, strings.HasPrefix(strings.ToLower(w.cfg.ChatURL), "local"))
+	scoreCtx, cancel := context.WithTimeout(callCtx, w.cfg.GradeModelTimeout+w.cfg.GradeLocalDelay+time.Second)
 	score, scoreErr := grading.Score(scoreCtx, w.cfg, sub.Body)
+	if score.Usage != nil {
+		audit.RecordUsage(scoreCtx, w.cfg.ChatModel, score.Usage)
+	}
+	score.Usage = usageCapture.Value()
 	cancel()
 	if scoreErr != nil {
 		transient := errors.Is(scoreErr, grading.ErrTransient)
-		w.fail(ctx, msg, running, scoreErr, transient, started)
+		w.fail(callCtx, msg, running, scoreErr, transient, started)
 		return
 	}
 	if err := w.store.MarkSucceeded(ctx, running, score); err != nil {
 		w.log("worker_mark_succeeded", map[string]any{"task_id": running.TaskID, "reason": err.Error()})
 		_ = msg.Nack(false, true)
+		return
+	}
+	if current, err := w.store.GetTaskByID(ctx, running.TaskID); err != nil {
+		_ = msg.Nack(false, true)
+		return
+	} else if current.Status != grading.StatusSucceeded {
+		fields["status"] = current.Status
+		w.log("worker_skip_terminal", fields)
+		_ = msg.Ack(false)
 		return
 	}
 	fields["status"] = grading.StatusSucceeded
@@ -145,6 +164,10 @@ func (w *Worker) fail(ctx context.Context, msg amqp.Delivery, task grading.Task,
 	if err := w.store.MarkFailure(ctx, task, next, cause.Error(), retry+jitter); err != nil {
 		w.log("worker_mark_failure", map[string]any{"task_id": task.TaskID, "reason": err.Error()})
 		_ = msg.Nack(false, true)
+		return
+	}
+	if current, err := w.store.GetTaskByID(ctx, task.TaskID); err == nil && grading.IsTerminal(current.Status) {
+		_ = msg.Ack(false)
 		return
 	}
 	payload := queue.Payload{

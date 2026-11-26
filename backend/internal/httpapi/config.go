@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -52,6 +53,14 @@ func (s *Server) patchSkill(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "forbidden")
 		return
 	}
+	if _, err := s.catalog.GetSkill(r.Context(), key); err != nil {
+		if errors.Is(err, catalog.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "not_found")
+		} else {
+			writeError(w, http.StatusServiceUnavailable, "unavailable")
+		}
+		return
+	}
 	var req skillPatchRequest
 	if !decodeStrictJSON(w, r, &req) {
 		return
@@ -60,11 +69,14 @@ func (s *Server) patchSkill(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	started := time.Now()
-	updated, err := s.catalog.UpdateSkill(r.Context(), key, catalog.SkillPatch{
+	updated, err := s.catalog.UpdateSkillSecure(r.Context(), key, catalog.SkillPatch{
 		Name: req.Name, Description: req.Description, Enabled: req.Enabled,
-	})
+	}, s.configurationSecurity(r, u, "skill", key, "/api/skills/"+key, key))
 	duration := int(time.Since(started).Milliseconds())
 	if err != nil {
+		if s.nonceError(w, r, u, err) {
+			return
+		}
 		if errors.Is(err, catalog.ErrNotFound) {
 			s.recordAudit(r, u, "config.change", "skill", object, audit.StatusDenied, key, &duration, nil, "not_found")
 			writeError(w, http.StatusNotFound, "not_found")
@@ -74,7 +86,6 @@ func (s *Server) patchSkill(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "unavailable")
 		return
 	}
-	s.recordAudit(r, u, "config.change", "skill", object, audit.StatusSuccess, key, &duration, nil, "")
 	writeJSON(w, http.StatusOK, updated)
 }
 
@@ -111,6 +122,14 @@ func (s *Server) patchAssistant(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "forbidden")
 		return
 	}
+	if _, err := s.catalog.GetAssistant(r.Context(), id, u.ClassID); err != nil {
+		if errors.Is(err, catalog.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "not_found")
+		} else {
+			writeError(w, http.StatusServiceUnavailable, "unavailable")
+		}
+		return
+	}
 	var req assistantPatchRequest
 	if !decodeStrictJSON(w, r, &req) {
 		return
@@ -119,11 +138,14 @@ func (s *Server) patchAssistant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	started := time.Now()
-	updated, err := s.catalog.UpdateAssistant(r.Context(), id, u.ClassID, catalog.AssistantPatch{
+	updated, err := s.catalog.UpdateAssistantSecure(r.Context(), id, u.ClassID, catalog.AssistantPatch{
 		Name: req.Name, SystemPrompt: req.SystemPrompt, Enabled: req.Enabled,
-	})
+	}, s.configurationSecurity(r, u, "assistant", strconv.FormatInt(id, 10), "/api/assistants/"+strconv.FormatInt(id, 10), ""))
 	duration := int(time.Since(started).Milliseconds())
 	if err != nil {
+		if s.nonceError(w, r, u, err) {
+			return
+		}
 		if errors.Is(err, catalog.ErrNotFound) {
 			s.recordAudit(r, u, "config.change", "assistant", object, audit.StatusDenied, "", &duration, nil, "not_found")
 			writeError(w, http.StatusNotFound, "not_found")
@@ -133,7 +155,6 @@ func (s *Server) patchAssistant(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "unavailable")
 		return
 	}
-	s.recordAudit(r, u, "config.change", "assistant", object, audit.StatusSuccess, "", &duration, nil, "")
 	writeJSON(w, http.StatusOK, updated)
 }
 

@@ -308,7 +308,13 @@ func Migrate(ctx context.Context, conn *sql.DB) error {
 	if err := ensureIndex(ctx, conn, "skills", "uq_skills_key", "skill_key", true); err != nil {
 		return err
 	}
-	return nil
+	if err := migrateCSRF(ctx, conn); err != nil {
+		return err
+	}
+	if err := migratePhase32(ctx, conn); err != nil {
+		return err
+	}
+	return migratePhase33(ctx, conn)
 }
 
 func ensureColumn(ctx context.Context, conn *sql.DB, table, column, definition string) error {
@@ -425,6 +431,12 @@ func Seed(ctx context.Context, conn *sql.DB, cfg config.Config) error {
 		return err
 	}
 	if err := ensureSkill(ctx, conn, "grade", "作业批改", "按本地规则给出分数和评语"); err != nil {
+		return err
+	}
+	if err := ensureSkill(ctx, conn, "guide", "解题引导", "仅返回审核目录提示"); err != nil {
+		return err
+	}
+	if err := ensureSkill(ctx, conn, "explain", "错题讲解", "仅本人上下文与审核目录"); err != nil {
 		return err
 	}
 	if err := ensureSkill(ctx, conn, "ask", "材料问答", "只根据本班材料回答"); err != nil {

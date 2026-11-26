@@ -1,0 +1,70 @@
+rule_files:
+  - ../../monitoring/alerts.yml
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: campusclaw_skill_calls_total{skill="grade",status="success"}
+        values: '0+98x150'
+      - series: campusclaw_skill_calls_total{skill="grade",status="failure"}
+        values: '0+2x150'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: SkillErrorRateHigh
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: SkillErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              skill: grade
+              severity: warning
+            exp_annotations:
+              summary: Skill terminal failure rate exceeds 1 percent
+              dashboard: http://grafana:3000/d/campusclaw-skills/skills
+  - interval: 5s
+    input_series:
+      - series: campusclaw_skill_calls_total{skill="grade",status="success"}
+        values: '0+99x150'
+      - series: campusclaw_skill_calls_total{skill="grade",status="failure"}
+        values: '0+1x150'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: SkillErrorRateHigh
+        exp_alerts: []
+  - interval: 5s
+    input_series:
+      - series: campusclaw_skill_calls_total{skill="grade",status="success"}
+        values: '0+0x150'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: SkillErrorRateHigh
+        exp_alerts: []
+  - interval: 5s
+    input_series:
+      - series: campusclaw_skill_calls_total{skill="grade",status="success"}
+        values: '0+98x150'
+      - series: campusclaw_skill_calls_total{skill="grade",status="denied"}
+        values: '0+2x150'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: SkillErrorRateHigh
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: SkillErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              skill: grade
+              severity: warning
+            exp_annotations:
+              summary: Skill terminal failure rate exceeds 1 percent
+              dashboard: http://grafana:3000/d/campusclaw-skills/skills
+  - interval: 5s
+    input_series:
+      - series: campusclaw_skill_calls_total{skill="grade",status="success"}
+        values: '0+0.1x150'
+      - series: campusclaw_skill_calls_total{skill="grade",status="failure"}
+        values: '0+1x150'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: SkillErrorRateHigh
+        exp_alerts: []

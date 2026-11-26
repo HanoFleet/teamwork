@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: skills
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

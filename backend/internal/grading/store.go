@@ -1,6 +1,7 @@
 package grading
 
 import (
+	"campusclaw/internal/audit"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -134,9 +135,9 @@ func (s *Store) EnqueueGrade(ctx context.Context, sub Submission) (Task, *Result
 	key := IdempotencyKey(locked.ID, locked.Version)
 	var existing Result
 	err = tx.QueryRowContext(ctx, `
-		SELECT submission_id, version, score, feedback, task_id, graded_at
+		SELECT submission_id, version, score, feedback, COALESCE(task_id,''), graded_at, score_source, revision
 		FROM grade_results WHERE submission_id=? AND version=?`, locked.ID, locked.Version).Scan(
-		&existing.SubmissionID, &existing.Version, &existing.Score, &existing.Feedback, &existing.TaskID, &existing.GradedAt)
+		&existing.SubmissionID, &existing.Version, &existing.Score, &existing.Feedback, &existing.TaskID, &existing.GradedAt, &existing.ScoreSource, &existing.Revision)
 	if err == nil {
 		var task Task
 		if err := scanTask(tx.QueryRowContext(ctx, taskSelect+" WHERE idempotency_key=?", key), &task); err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -244,9 +245,9 @@ func (s *Store) GetTaskByKey(ctx context.Context, key string) (Task, error) {
 func (s *Store) GetResult(ctx context.Context, submissionID int64, version int) (Result, error) {
 	var row Result
 	err := s.db.QueryRowContext(ctx, `
-		SELECT submission_id, version, score, feedback, task_id, graded_at
+		SELECT submission_id, version, score, feedback, COALESCE(task_id,''), graded_at, score_source, revision
 		FROM grade_results WHERE submission_id=? AND version=?`, submissionID, version).Scan(
-		&row.SubmissionID, &row.Version, &row.Score, &row.Feedback, &row.TaskID, &row.GradedAt)
+		&row.SubmissionID, &row.Version, &row.Score, &row.Feedback, &row.TaskID, &row.GradedAt, &row.ScoreSource, &row.Revision)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Result{}, ErrNotFound
 	}
@@ -300,29 +301,7 @@ func (s *Store) MarkRunning(ctx context.Context, task Task) (Task, error) {
 }
 
 func (s *Store) MarkSucceeded(ctx context.Context, task Task, score ScoreResult) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-	key := IdempotencyKey(task.SubmissionID, task.SubmissionVersion)
-	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO grade_results (submission_id, version, idempotency_key, score, feedback, task_id, graded_at)
-		VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())
-		ON DUPLICATE KEY UPDATE id=id`,
-		task.SubmissionID, task.SubmissionVersion, key, score.Score, score.Feedback, task.TaskID); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE grade_tasks SET status='succeeded', error=NULL, finished_at=UTC_TIMESTAMP(), updated_at=UTC_TIMESTAMP()
-		WHERE task_id=?`, task.TaskID); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE submissions SET status='graded', updated_at=UTC_TIMESTAMP() WHERE id=?`, task.SubmissionID); err != nil {
-		return err
-	}
-	return tx.Commit()
+	return s.commitModel(ctx, task, score)
 }
 
 func (s *Store) MarkFailure(ctx context.Context, task Task, nextStatus, message string, retryIn time.Duration) error {
@@ -331,6 +310,25 @@ func (s *Store) MarkFailure(ctx context.Context, task Task, nextStatus, message 
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
+	if _, err := lockSubmission(ctx, tx, task.SubmissionID); err != nil {
+		return err
+	}
+	var currentStatus string
+	if err := tx.QueryRowContext(ctx, `SELECT status FROM grade_tasks WHERE task_id=?`, task.TaskID).Scan(&currentStatus); err != nil {
+		return err
+	}
+	if IsTerminal(currentStatus) {
+		return tx.Commit()
+	}
+	var source string
+	err = tx.QueryRowContext(ctx, `SELECT score_source FROM grade_results WHERE submission_id=? AND version=? FOR UPDATE`, task.SubmissionID, task.SubmissionVersion).Scan(&source)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if source == "teacher" {
+		_ = tx.Rollback()
+		return s.commitModel(ctx, task, ScoreResult{})
+	}
 	msg := strings.TrimSpace(message)
 	if len(msg) > 512 {
 		msg = msg[:512]
@@ -353,6 +351,20 @@ func (s *Store) MarkFailure(ctx context.Context, task Task, nextStatus, message 
 	if _, err := tx.ExecContext(ctx, `
 		UPDATE submissions SET status='submitted', updated_at=UTC_TIMESTAMP() WHERE id=?`, task.SubmissionID); err != nil {
 		return err
+	}
+	if IsTerminal(nextStatus) {
+		usage := audit.Usage(ctx)
+		if usage == nil {
+			state := "unknown"
+			if strings.HasPrefix(strings.ToLower(s.cfg.ChatURL), "local") {
+				state = "not_applicable"
+			}
+			usage = map[string]any{"usage_status": state}
+		}
+		duration := int(time.Since(task.CreatedAt).Milliseconds())
+		if err := audit.ObserveTx(ctx, tx, task.TaskID, audit.Entry{OperatorID: task.StudentID, OperatorUsername: "worker", OperatorRole: "system", ClassID: task.ClassID, Operation: "skill.terminal", ObjectType: "task", ObjectID: task.TaskID, ResultStatus: audit.StatusFailure, SkillKey: "grade", DurationMS: &duration, Usage: usage, RequestID: task.TaskID}); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 import urllib.error
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def load_env() -> dict[str, str]:
     env: dict[str, str] = {}
-    for line in (ROOT / ".env").read_text().splitlines():
+    for line in Path(os.environ.get("TEST_ENV_FILE",str(ROOT / ".env"))).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -27,11 +28,13 @@ def load_env() -> dict[str, str]:
 
 
 ENV = load_env()
+SENSITIVE=[v for k,v in ENV.items() if len(v)>8 and any(word in k for word in ("PASSWORD","SECRET","API_KEY","RABBITMQ_URL"))]
 BASE = f"http://127.0.0.1:{ENV.get('WEB_PORT', '8080')}"
 LINES: list[str] = ["# 验收记录", "", f"目标：`{BASE}`", ""]
 
 
 def note(text: str) -> None:
+    for value in SENSITIVE:text=text.replace(value,"<redacted>")
     print(text)
     LINES.append(text)
 
@@ -43,7 +46,7 @@ def fail(text: str) -> None:
 
 
 def write_doc() -> None:
-    path = ROOT / "docs" / "verification.md"
+    path = Path(os.environ.get("VERIFY_REPORT_PATH",str(ROOT / "docs" / "verification.md")))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(LINES) + "\n", encoding="utf-8")
 
@@ -58,10 +61,19 @@ def call(op: urllib.request.OpenerDirector, method: str, path: str, body: bytes 
         token = getattr(op, "csrf_token", "")
         if token and "X-CSRF-Token" not in headers:
             headers["X-CSRF-Token"] = token
+    if method.upper()=="PATCH" and path.startswith(("/api/skills/","/api/assistants/")) and headers.get("X-CSRF-Token") and "X-CSRF-Nonce" not in headers and headers.get("Origin",BASE)==BASE:
+        query=urllib.parse.urlencode({"method":"PATCH","path":path})
+        issued,raw,_=call(op,"GET","/api/csrf-nonce?"+query,headers={"X-CSRF-Token":getattr(op,"csrf_token","")})
+        if issued==200:headers["X-CSRF-Nonce"]=json.loads(raw)["nonce"]
     req = urllib.request.Request(BASE + path, data=body, headers=headers, method=method)
     try:
         with op.open(req, timeout=30) as resp:
             raw = resp.read()
+            if resp.headers.get("Set-Cookie"):SENSITIVE.append(resp.headers["Set-Cookie"])
+            try:
+                parsed=json.loads(raw)
+                if isinstance(parsed,dict):SENSITIVE.extend(str(parsed[k]) for k in ("token","csrf_token","nonce") if parsed.get(k))
+            except (ValueError,UnicodeError):pass
             return resp.status, raw, resp.headers
     except urllib.error.HTTPError as err:
         return err.code, err.read(), err.headers
@@ -126,9 +138,15 @@ def login(username: str, password: str) -> urllib.request.OpenerDirector:
     return op
 
 
+def compose_args():
+    args=["docker","compose"]
+    if os.environ.get("TEST_ENV_FILE"):
+        args += ["-p",os.environ["TEST_COMPOSE_PROJECT"],"--env-file",os.environ["TEST_ENV_FILE"],"-f","docker-compose.yml","-f","scripts/phase23/isolation.override.yml"]
+    return args
+
 def compose(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["docker", "compose", *args],
+        [*compose_args(), *args],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -138,22 +156,8 @@ def compose(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 
 def mysql(sql: str) -> str:
     proc = subprocess.run(
-        [
-            "docker",
-            "compose",
-            "exec",
-            "-T",
-            "-e",
-            f"MYSQL_PWD={ENV['DB_PASSWORD']}",
-            "db",
-            "mysql",
-            "-N",
-            "-u",
-            ENV["DB_USER"],
-            ENV["DB_NAME"],
-            "-e",
-            sql,
-        ],
+        [*compose_args(),"exec","-T","db","sh","-c",'MYSQL_PWD="$MYSQL_PASSWORD" mysql -N -u"$MYSQL_USER" -D"$MYSQL_DATABASE"'],
+        input=sql,
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -307,15 +311,15 @@ def main() -> None:
 
     note("## 种子与密钥")
     hashes = mysql("SELECT username, password_hash FROM users ORDER BY username")
+    seed_names={"teacher_a","student_a1","student_b1"}
+    seen=set()
+    seed_passwords={ENV["SEED_TEACHER_PASSWORD"],ENV["SEED_STUDENT_A_PASSWORD"],ENV["SEED_STUDENT_B_PASSWORD"]}
     for line in hashes.splitlines():
         username, pw_hash = line.split("\t", 1)
-        plain = {
-            "teacher_a": ENV["SEED_TEACHER_PASSWORD"],
-            "student_a1": ENV["SEED_STUDENT_A_PASSWORD"],
-            "student_b1": ENV["SEED_STUDENT_B_PASSWORD"],
-        }[username]
-        if not pw_hash.startswith("$2") or pw_hash == plain:
+        seen.add(username)
+        if not pw_hash.startswith("$2") or pw_hash in seed_passwords:
             fail(f"{username} 口令不是 bcrypt")
+    if not seed_names<=seen:fail("缺少必须的三个种子身份")
     note("PASS 三个预置账号的 password_hash 都是 bcrypt，且不等于明文")
 
     tables = set(mysql("SHOW TABLES").split())
