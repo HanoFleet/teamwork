@@ -41,7 +41,7 @@ x-backend-env: &backend-env
 
 services:
   db:
-    image: mysql:8.0@sha256:fe8891506a1cec78ae4444e425df3e7eaa86e2b87c767363aa7105164f589692
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
       MYSQL_DATABASE: ${DB_NAME:?DB_NAME is required}
@@ -103,7 +103,7 @@ services:
         condition: service_healthy
 
   rabbitmq:
-    image: rabbitmq:3.13-alpine@sha256:f25cb6f3ea025d12a11c4244f7bd5d82fb3c60faa6d344b7ff4652a569e93aab
+    image: rabbitmq:3.13-alpine@sha256:d7af1c87c5f1eda13fcfca06db452bf3aeab6619fc3358b68535c0c02c4e52bc
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?RABBITMQ_DEFAULT_USER is required}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS is required}
@@ -117,7 +117,7 @@ services:
       start_period: 25s
 
   qdrant:
-    image: qdrant/qdrant:v1.13.2@sha256:359041168d356a0e5f88fa6a43e957d33486eac5fdb91b67f13f7f8f690dfac5
+    image: qdrant/qdrant:v1.13.2@sha256:81bdf0a9deedbeec68eed207145ade0b9d5db15e2f84069180711aa9698445b1
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:

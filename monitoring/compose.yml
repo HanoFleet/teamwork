@@ -8,7 +8,7 @@ services:
       RABBITMQ_MANAGEMENT_USER: ${RABBITMQ_DEFAULT_USER:?required}
       RABBITMQ_MANAGEMENT_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?required}
   rabbitmq:
-    image: rabbitmq:3.13-alpine@sha256:f25cb6f3ea025d12a11c4244f7bd5d82fb3c60faa6d344b7ff4652a569e93aab
+    image: rabbitmq:3.13-alpine@sha256:d7af1c87c5f1eda13fcfca06db452bf3aeab6619fc3358b68535c0c02c4e52bc
     command: ["sh", "-c", "rabbitmq-plugins enable --offline rabbitmq_management && exec docker-entrypoint.sh rabbitmq-server"]
   prometheus:
     image: quay.io/prometheus/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
