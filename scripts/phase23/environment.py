@@ -43,7 +43,15 @@ def main():
         assert all(not x.get('ports') for n,x in config['services'].items() if n!='web')
         assert all(not v.get('external') and v['name'].startswith(project+'_') for v in config['volumes'].values())
         (folder/'isolation.json').write_text(json.dumps(dict(**s,volumes={k:v['name'] for k,v in config['volumes'].items()},config_checked=True),indent=2),encoding='utf-8');print(json.dumps(dict(project=project,port=port,database=s['db_name'],subnet=subnet,isolated=True)));return
-    assert state()['project'].startswith('teamwork-b23-')
+    try:
+        project=state()['project']
+    except FileNotFoundError:
+        # No project can be started before its ownership state is saved.
+        if action=='stop' and not (TMP/'phase23.env').exists():
+            print('No owned gate project was prepared; nothing to stop.')
+            return
+        raise
+    assert project.startswith('teamwork-b23-')
     if action=='rebuild':
         assert run(['git','diff','--exit-code','HEAD','--','backend','frontend']).returncode==0,'commit runtime source before recording its SHA'
         values=load_env();s=state();s['sha']=checked(['git','rev-parse','HEAD']).decode().strip();values.update(PHASE23_SHA=s['sha'],APP_VERSION=s['sha'])
