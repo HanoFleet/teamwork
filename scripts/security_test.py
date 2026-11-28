@@ -162,39 +162,7 @@ def run(*, note, fail, call, login, mysql, compose, ENV) -> None:
         fail(f"跨班助手应 404，实际 {code} {body}")
     note("PASS SEC-03 学生 403/数据不变，教师成功，跨班 404，时间窗查到 denied")
 
-    # SEC-04：技能入口只能操作自己的提交；他人/教师 404 且无 task/outbox/result。
-    assignments = jcall(student, "GET", "/api/assignments")[1]["assignments"]
-    if not assignments:
-        fail("没有已发布作业")
-    aid = assignments[0]["id"]
-    own_body = f"函数单调性 证明 实验 结论 {stamp} own"
-    code, own, _ = jcall(student, "POST", f"/api/assignments/{aid}/submissions", json.dumps({"body": own_body}).encode(), {"Content-Type": "application/json"})
-    if code not in (200, 201):
-        fail(f"学生提交失败：{code} {own}")
-    b_assignments = jcall(student_b, "GET", "/api/assignments")[1]["assignments"]
-    if not b_assignments:
-        fail("B 班没有已发布作业")
-    b_aid = b_assignments[0]["id"]
-    b_body = f"函数单调性 证明 实验 结论 {stamp} b"
-    code, b_submit, _ = jcall(student_b, "POST", f"/api/assignments/{b_aid}/submissions", json.dumps({"body": b_body}).encode(), {"Content-Type": "application/json"})
-    if code not in (200, 201):
-        fail(f"B 班提交失败：{code} {b_submit}")
-    b_sub = b_submit["submission_id"]
-    own_id = own["submission_id"]
-    code, body, _ = jcall(student, "POST", "/api/skills/grade/run", json.dumps({"submission_id": own_id, "score": 100}).encode(), {"Content-Type": "application/json"})
-    if code != 202:
-        fail(f"本人技能运行应 202，实际 {code} {body}")
-    if "score" in body or "feedback" in body:
-        fail("202 响应泄露分数/评语")
-    for op, sid, who in ((student, b_sub, "A1 对 B1"), (teacher, own_id, "教师对 A1")):
-        code, body, _ = jcall(op, "POST", "/api/skills/grade/run", json.dumps({"submission_id": sid}).encode(), {"Content-Type": "application/json"})
-        if code != 404:
-            fail(f"{who} 技能运行应 404，实际 {code} {body}")
-    if mysql(f"SELECT COUNT(*) FROM grade_tasks WHERE submission_id={b_sub}") != "0":
-        fail("他人技能运行留下了 grade_task")
-    if mysql(f"SELECT COUNT(*) FROM outbox_messages WHERE idempotency_key LIKE 'grade:{b_sub}:%'") != "0":
-        fail("他人技能运行留下了 outbox")
-    note("PASS SEC-04 本人 202，他人/教师 404 且无 task/outbox")
+    verify_grade_authorization(note, fail, jcall, mysql, student, student_b, teacher, stamp)
 
     # SEC-07：审计七列、按 skill_key 查询、学生 403。
     student_id = jcall(student, "GET", "/api/me")[1]["id"]
@@ -215,3 +183,51 @@ def run(*, note, fail, call, login, mysql, compose, ENV) -> None:
     # 静态：测试说明落盘。
     if not (ROOT / "apitest" / "cases" / "security" / "README.md").is_file():
         fail("apitest/cases/security/README.md 不存在")
+
+
+def verify_grade_authorization(note, fail, jcall, mysql, student, student_b, teacher, stamp):
+    """Exercise SEC-04 without running the other security scenarios."""
+    assignments = jcall(student, "GET", "/api/assignments")[1]["assignments"]
+    if not assignments:
+        fail("没有已发布作业")
+    aid = assignments[0]["id"]
+    own_body = f"函数单调性 证明 实验 结论 {stamp} own"
+    code, own, _ = jcall(student, "POST", f"/api/assignments/{aid}/submissions", json.dumps({"body": own_body}).encode(), {"Content-Type": "application/json"})
+    if code not in (200, 201):
+        fail(f"学生提交失败：{code} {own}")
+    b_assignments = jcall(student_b, "GET", "/api/assignments")[1]["assignments"]
+    if not b_assignments:
+        fail("B 班没有已发布作业")
+    b_aid = b_assignments[0]["id"]
+    b_body = f"函数单调性 证明 实验 结论 {stamp} b"
+    code, b_submit, _ = jcall(student_b, "POST", f"/api/assignments/{b_aid}/submissions", json.dumps({"body": b_body}).encode(), {"Content-Type": "application/json"})
+    if code not in (200, 201):
+        fail(f"B 班提交失败：{code} {b_submit}")
+    b_sub = b_submit["submission_id"]
+    own_id = own["submission_id"]
+    headers = {"Content-Type": "application/json"}
+    for op, sid, who in ((student, b_sub, "cross-class student"), (teacher, own_id, "teacher")):
+        requests = (
+            ("/api/skills/grade/run", json.dumps({"submission_id": sid}).encode()),
+            (f"/api/submissions/{sid}/grade", b"{}"),
+        )
+        counts = (
+            f"SELECT COUNT(*) FROM grade_tasks WHERE submission_id={sid}",
+            f"SELECT COUNT(*) FROM outbox_messages WHERE idempotency_key LIKE 'grade:{sid}:%'",
+            f"SELECT COUNT(*) FROM grade_results WHERE submission_id={sid}",
+        )
+        if any(mysql(query) != "0" for query in counts):
+            fail(f"SEC-04 {who}: fresh submission has pre-existing grading rows")
+        for path, payload in requests:
+            code, body, _ = jcall(op, "POST", path, payload, headers)
+            if code != 404 or body != {"error": "not_found"}:
+                fail(f"SEC-04 {who}: {path} expected uniform 404, got {code}")
+            if any(mysql(query) != "0" for query in counts):
+                fail(f"SEC-04 {who}: {path} wrote task, outbox or result rows")
+            note(f"PASS SEC-04 {who}: {path} returned 404; task/outbox/result counts 0/0/0")
+
+    payload = json.dumps({"submission_id": own_id, "score": 100}).encode()
+    code, body, _ = jcall(student, "POST", "/api/skills/grade/run", payload, headers)
+    if code != 202 or "score" in body or "feedback" in body:
+        fail(f"SEC-04 own grading expected 202 without score or feedback, got {code}")
+    note("PASS SEC-04 own grading returned 202 without score or feedback")

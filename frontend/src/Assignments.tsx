@@ -186,7 +186,7 @@ export function AssignmentsPage({
         <p className="empty">还没有已发布作业。等教师发布后再来提交。</p>
       ) : null}
       {items && items.length > 0 ? (
-        <section className="login-card" style={{ margin: "24px auto", width: "min(720px, calc(100% - 32px))" }}>
+        <section className="login-card assignment-card">
           <h2>提交作业</h2>
           <p className="lede">提交后立即进入异步批改。完成前不会显示分数。</p>
           {me.role !== "student" ? (
@@ -227,8 +227,9 @@ export function AssignmentsPage({
           )}
           {submissionId ? <p className="lede">当前提交编号 {submissionId}</p> : null}
           {task ? (
-            <section className="ask-card" style={{ marginTop: 16 }}>
-              <h2>{statusLabel[task.status] ?? task.status}</h2>
+            <section className="ask-card assignment-task">
+              <h2 role="status">{statusLabel[task.status] ?? task.status}</h2>
+              <p className="assignment-task-id">任务编号：<code>{task.task_id}</code></p>
               {task.status === "pending" || task.status === "running" ? (
                 <p>正在处理，完成后才显示分数。</p>
               ) : null}

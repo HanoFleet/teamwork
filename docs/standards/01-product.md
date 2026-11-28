@@ -19,6 +19,7 @@
 
 - 角色只有 `teacher` 和 `student`，班级来自服务端会话，前端不提供切换班级的入口。
 - 当前阶段可用的页面：首页 `/`、材料 `/materials`、材料详情 `/materials/{id}`、编辑 `/materials/{id}/edit`（教师）、版本 `/materials/{id}/versions`（教师）、回收站 `/trash`（教师）、问答 `/ask`、设置 `/settings`、作业 `/assignments`（第 8 课，学生提交与批改状态）。
+- Phase 3.5 教师页面清单新增 `/task-audit`，从教师导航进入，数据来自现有班内审计和任务接口。
 - 禁用占位：学习路径、练习、通知、班级管理；不注册路由、不请求后端。作业页只做第 8 课最小链路，不做教师布置/编辑作业。
 - 视觉令牌在 `frontend/src/styles.css`：主色 `--red: #8c1515`，深色主题 `--red: #e15a5a`，背景 `--bg`，卡片 `--paper`，正文 `--ink`，次要文字 `--muted`，分隔线 `--line`。
 - 断点统一为 768px。现有样式里的 800px 是待修正偏差，由 `tasks.md` 5.2 改成 768px。

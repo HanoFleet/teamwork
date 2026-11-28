@@ -1,0 +1,38 @@
+[
+  {
+    "file": "baseline-c20-r1.jsonl.gz",
+    "source_sha256": "0d648265d92c58d2746f921551033a0d175de1728ab15c1d4b5ebadc5b7ce647",
+    "gzip_sha256": "fc91658da95ba672e22426d669c3f5d1c4e18dbfc6d81c28ee0ee8b668c41a8b",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/before-http-final/task/c20-r1.jsonl"
+  },
+  {
+    "file": "baseline-c20-r2.jsonl.gz",
+    "source_sha256": "aee0d7bac3c390ebbd06f739087e6914cbd99a0110a5691d96c23f084657f2d7",
+    "gzip_sha256": "e6a31419f6d3ea66b80b814ef8f4ca9fccea2fd61c0aa925818ad7e633cd01b5",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/before-http-final/task/c20-r2.jsonl"
+  },
+  {
+    "file": "baseline-c20-r3.jsonl.gz",
+    "source_sha256": "e2397ca667b7fbcf70dd8afea1e3ca5c2a5c133fdb0b40d7dbcfa019fb83a3cb",
+    "gzip_sha256": "a179d7bb1e19f9626976561fa51d4690c23862eda529ee81af1b73b08472e3e2",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/before-http-final/task/c20-r3.jsonl"
+  },
+  {
+    "file": "pool-c20-r1.jsonl.gz",
+    "source_sha256": "6150648854840833901fb75a087958983d0fcae9d03bf373873ae3110516ae98",
+    "gzip_sha256": "173c372c8dadc38c758ded0c6ea8f407f55ee3734bd821ff1f4aafb295c0e455",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/after/task/c20-r1.jsonl"
+  },
+  {
+    "file": "pool-c20-r2.jsonl.gz",
+    "source_sha256": "8063c4f34bdf75833145bce01c4c07675d75295aeb7a4e166cb70ea5237801b0",
+    "gzip_sha256": "18ba49e62aaf52ed43a4b12034516c1701c7271fca2541c8d2ea43fb399002d2",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/after/task/c20-r2.jsonl"
+  },
+  {
+    "file": "pool-c20-r3.jsonl.gz",
+    "source_sha256": "ff12ffcb3ddbb500ee79c80085673ac46abf043ec8d1598ba52cbb50f6b0bbaf",
+    "gzip_sha256": "bc12736a386e74481e07047cf9b364d00a0c18643686fdab42cee459e83257ce",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/after/task/c20-r3.jsonl"
+  }
+]

@@ -1,0 +1,268 @@
+{
+  "status": "FAIL",
+  "exit_code": 1,
+  "scopes": {
+    "build": 5,
+    "logs": 6,
+    "image": 1229
+  },
+  "commits": 0,
+  "findings": [
+    {
+      "scope": "build",
+      "path": "known-rule.env",
+      "line": 1,
+      "rule": "credential-assignment",
+      "key": "SESSION_SECRET",
+      "commit": null,
+      "value_sha256": "1b52deea27c2c05d0527638622878de6921532db238694062f1df3eb96df87a3"
+    }
+  ],
+  "accepted_exceptions": [
+    {
+      "scope": "image",
+      "path": "blobs/sha256/f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870:etc/ssl/openssl.cnf",
+      "line": 152,
+      "rule": "credential-assignment",
+      "key": "input_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870:etc/ssl/openssl.cnf",
+      "line": 153,
+      "rule": "credential-assignment",
+      "key": "output_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870:etc/ssl/openssl.cnf",
+      "line": 351,
+      "rule": "credential-assignment",
+      "key": "secret",
+      "commit": null,
+      "value_sha256": "3d345abc977c2a22bc50ff2720db310d89a82dc1f1ed93b2abfc97e5ae5131cd",
+      "reason": "Bundled stock OpenSSL CMP example passphrase in the named example section; public example, not an application-configured credential.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870:etc/ssl/openssl.cnf.dist",
+      "line": 152,
+      "rule": "credential-assignment",
+      "key": "input_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870:etc/ssl/openssl.cnf.dist",
+      "line": 153,
+      "rule": "credential-assignment",
+      "key": "output_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870:etc/ssl/openssl.cnf.dist",
+      "line": 351,
+      "rule": "credential-assignment",
+      "key": "secret",
+      "commit": null,
+      "value_sha256": "3d345abc977c2a22bc50ff2720db310d89a82dc1f1ed93b2abfc97e5ae5131cd",
+      "reason": "Bundled stock OpenSSL CMP example passphrase in the named example section; public example, not an application-configured credential.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d:usr/bin/njs",
+      "line": 1740,
+      "rule": "credential-assignment",
+      "key": "token",
+      "commit": null,
+      "value_sha256": "a45754d7a05d385242ce7c0c4e57bc2f77bfabb22847853eccba1f9c49e45476",
+      "reason": "Packaged njs uses a printf precision string slot; only exact immutable binary-path exceptions are permitted; no global format-string bypass.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d:usr/lib/libcurl.so.4.8.0",
+      "line": 2156,
+      "rule": "credential-assignment",
+      "key": "Authorization",
+      "commit": null,
+      "value_sha256": "d697d3040dc6f2613319804742bd657f78c36e2ae53c08d5fd0fef63ebb8859d",
+      "reason": "Exact candidate bytes occur in official curl8.14.1/lib/http_aws_sigv4.c line898 as a static format string; see upstream-proof.json. No configured password.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d:usr/lib/nginx/modules/ngx_http_js_module-debug.so",
+      "line": 2096,
+      "rule": "credential-assignment",
+      "key": "token",
+      "commit": null,
+      "value_sha256": "a45754d7a05d385242ce7c0c4e57bc2f77bfabb22847853eccba1f9c49e45476",
+      "reason": "Packaged njs uses a printf precision string slot; only exact immutable binary-path exceptions are permitted; no global format-string bypass.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d:usr/lib/nginx/modules/ngx_http_js_module.so",
+      "line": 2091,
+      "rule": "credential-assignment",
+      "key": "token",
+      "commit": null,
+      "value_sha256": "a45754d7a05d385242ce7c0c4e57bc2f77bfabb22847853eccba1f9c49e45476",
+      "reason": "Packaged njs uses a printf precision string slot; only exact immutable binary-path exceptions are permitted; no global format-string bypass.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d:usr/lib/nginx/modules/ngx_stream_js_module-debug.so",
+      "line": 2081,
+      "rule": "credential-assignment",
+      "key": "token",
+      "commit": null,
+      "value_sha256": "a45754d7a05d385242ce7c0c4e57bc2f77bfabb22847853eccba1f9c49e45476",
+      "reason": "Packaged njs uses a printf precision string slot; only exact immutable binary-path exceptions are permitted; no global format-string bypass.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d:usr/lib/nginx/modules/ngx_stream_js_module.so",
+      "line": 2039,
+      "rule": "credential-assignment",
+      "key": "token",
+      "commit": null,
+      "value_sha256": "a45754d7a05d385242ce7c0c4e57bc2f77bfabb22847853eccba1f9c49e45476",
+      "reason": "Packaged njs uses a printf precision string slot; only exact immutable binary-path exceptions are permitted; no global format-string bypass.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/594ecf71e6d84a2d4f83063f05035bebf799f59f8449cb95c32122553ed3fffd:worker",
+      "line": 6946,
+      "rule": "credential-assignment",
+      "key": "Password",
+      "commit": null,
+      "value_sha256": "a4474cb3a529c1bb228e56a6671cd72126e6941a6e9b806df41eb268361a7139",
+      "reason": "Batch 06 verified the published AMQP redaction literal from the same pinned module; this exception applies only to the exact immutable candidate member.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/594ecf71e6d84a2d4f83063f05035bebf799f59f8449cb95c32122553ed3fffd:worker",
+      "line": 6948,
+      "rule": "credential-assignment",
+      "key": "Password",
+      "commit": null,
+      "value_sha256": "a4474cb3a529c1bb228e56a6671cd72126e6941a6e9b806df41eb268361a7139",
+      "reason": "Batch 06 verified the published AMQP redaction literal from the same pinned module; this exception applies only to the exact immutable candidate member.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda:etc/ssl/openssl.cnf",
+      "line": 152,
+      "rule": "credential-assignment",
+      "key": "input_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda:etc/ssl/openssl.cnf",
+      "line": 153,
+      "rule": "credential-assignment",
+      "key": "output_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda:etc/ssl/openssl.cnf",
+      "line": 351,
+      "rule": "credential-assignment",
+      "key": "secret",
+      "commit": null,
+      "value_sha256": "3d345abc977c2a22bc50ff2720db310d89a82dc1f1ed93b2abfc97e5ae5131cd",
+      "reason": "Bundled stock OpenSSL CMP example passphrase in the named example section; public example, not an application-configured credential.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda:etc/ssl/openssl.cnf.dist",
+      "line": 152,
+      "rule": "credential-assignment",
+      "key": "input_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda:etc/ssl/openssl.cnf.dist",
+      "line": 153,
+      "rule": "credential-assignment",
+      "key": "output_password",
+      "commit": null,
+      "value_sha256": "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+      "reason": "Reviewed packaged OpenSSL example passphrase, exact image-layer path and fingerprint only",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/871d48e9bf6b789a439a4a19c1e152009924d818e60f7c51e498573223cd7cda:etc/ssl/openssl.cnf.dist",
+      "line": 351,
+      "rule": "credential-assignment",
+      "key": "secret",
+      "commit": null,
+      "value_sha256": "3d345abc977c2a22bc50ff2720db310d89a82dc1f1ed93b2abfc97e5ae5131cd",
+      "reason": "Bundled stock OpenSSL CMP example passphrase in the named example section; public example, not an application-configured credential.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/6d73944b2270b102aba1d870f93067bdbbc49d263d8efb356afbf2c967212287:server",
+      "line": 7877,
+      "rule": "credential-assignment",
+      "key": "Password",
+      "commit": null,
+      "value_sha256": "a4474cb3a529c1bb228e56a6671cd72126e6941a6e9b806df41eb268361a7139",
+      "reason": "Batch 06 verified the published AMQP redaction literal from the same pinned module; this exception applies only to the exact immutable candidate member.",
+      "expires": "2026-12-23"
+    },
+    {
+      "scope": "image",
+      "path": "blobs/sha256/6d73944b2270b102aba1d870f93067bdbbc49d263d8efb356afbf2c967212287:server",
+      "line": 7879,
+      "rule": "credential-assignment",
+      "key": "Password",
+      "commit": null,
+      "value_sha256": "a4474cb3a529c1bb228e56a6671cd72126e6941a6e9b806df41eb268361a7139",
+      "reason": "Batch 06 verified the published AMQP redaction literal from the same pinned module; this exception applies only to the exact immutable candidate member.",
+      "expires": "2026-12-23"
+    }
+  ],
+  "errors": [],
+  "not_requested": [],
+  "source_receipt_sha256": "58fead6f4ca0ad172030cb8198235ece9fd75e5cb25845d0ae2bd9504a628553"
+}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"io"
@@ -104,7 +105,7 @@ func (h *HTTP) Embed(ctx context.Context, texts []string) ([][]float32, error) {
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
 	if err != nil {
-		return nil, err
+		return nil, errors.New("invalid embedding endpoint")
 	}
 	req.Header.Set("Content-Type", "application/json")
 	if h.key != "" {
@@ -112,15 +113,18 @@ func (h *HTTP) Embed(ctx context.Context, texts []string) ([][]float32, error) {
 	}
 	resp, err := h.client.Do(req)
 	if err != nil {
-		return nil, err
+		if ctx.Err() != nil {
+			return nil, fmt.Errorf("embedding request canceled: %w", ctx.Err())
+		}
+		return nil, errors.New("embedding gateway unavailable")
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("embedding gateway status %d", resp.StatusCode)
+	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
 	if err != nil {
-		return nil, err
-	}
-	if resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("embedding gateway %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		return nil, errors.New("embedding response could not be read")
 	}
 	var parsed struct {
 		Data []struct {
@@ -129,13 +133,17 @@ func (h *HTTP) Embed(ctx context.Context, texts []string) ([][]float32, error) {
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(body, &parsed); err != nil {
-		return nil, err
+		return nil, errors.New("invalid embedding response")
 	}
 	out := make([][]float32, len(texts))
 	for _, item := range parsed.Data {
-		if item.Index >= 0 && item.Index < len(out) {
-			out[item.Index] = item.Embedding
+		if item.Index < 0 || item.Index >= len(out) || out[item.Index] != nil {
+			return nil, errors.New("invalid embedding response index")
 		}
+		if len(item.Embedding) != h.Dim() {
+			return nil, fmt.Errorf("invalid embedding dimension at index %d", item.Index)
+		}
+		out[item.Index] = item.Embedding
 	}
 	for i, vec := range out {
 		if len(vec) == 0 {

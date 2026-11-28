@@ -38,7 +38,7 @@ func Open(cfg config.Config) (*sql.DB, error) {
 		return nil, err
 	}
 	conn.SetMaxOpenConns(10)
-	conn.SetMaxIdleConns(5)
+	conn.SetMaxIdleConns(10)
 	conn.SetConnMaxLifetime(30 * time.Minute)
 	return conn, nil
 }

@@ -112,14 +112,21 @@ func (s *Service) IndexMaterial(ctx context.Context, materialID int64, opt chunk
 
 	vecs, err := s.embed.Embed(ctx, texts)
 	if err != nil || len(vecs) != len(ids) {
-		s.markFailed(ctx, ids)
+		// The provider may fail because the request deadline already elapsed.
+		// Allow the failed-state write to finish after cancellation.
+		cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+		defer cancel()
+		s.markFailed(cleanupCtx, ids)
+		if err == nil {
+			err = errors.New("incomplete embedding response")
+		}
 		return err
 	}
 	points := make([]qdrant.Point, 0, len(ids))
 	for i, id := range ids {
-		if len(vecs[i]) == 0 {
+		if len(vecs[i]) != s.embed.Dim() {
 			s.markFailed(ctx, ids)
-			return errors.New("empty embedding")
+			return errors.New("invalid embedding dimension")
 		}
 		points = append(points, qdrant.Point{
 			ID:     uint64(id),

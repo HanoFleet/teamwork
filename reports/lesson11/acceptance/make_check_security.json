@@ -1,0 +1,45 @@
+{
+  "command": "make check-security",
+  "exit_code": 0,
+  "source_manifest_sha256": "36f0880efc430c30c933a0a5ee067c03654888c9fcc5f0db68b19bcddb7b4d42",
+  "runtime_identity": "tree-8cf91a2e117989a0a51ce4a304e73303bac7e17954ef74c9dbb44cc0f82513e1",
+  "steps": [
+    {
+      "name": "scanner-unit",
+      "category": "unit",
+      "exit_code": 0,
+      "seconds": 19.141
+    },
+    {
+      "name": "case-structure",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 0.109
+    },
+    {
+      "name": "http-authz",
+      "category": "HTTP/DB",
+      "exit_code": 0,
+      "seconds": 7.266
+    },
+    {
+      "name": "nonce",
+      "category": "HTTP/DB/concurrency",
+      "exit_code": 0,
+      "seconds": 49.14
+    },
+    {
+      "name": "browser",
+      "category": "browser",
+      "exit_code": 0,
+      "seconds": 7.657
+    },
+    {
+      "name": "assets-audit",
+      "category": "assets/live-audit",
+      "exit_code": 0,
+      "seconds": 225.031
+    }
+  ],
+  "source_receipt_sha256": "510e8a1213e45271115aaf0ef7938f254c2650ef36f3a37538d0f59f939cc734"
+}

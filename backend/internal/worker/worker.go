@@ -18,10 +18,24 @@ import (
 )
 
 type Worker struct {
-	store  *grading.Store
-	broker *queue.Broker
+	store  taskStore
+	broker taskBroker
 	cfg    config.Config
 	logger *slog.Logger
+}
+
+type taskStore interface {
+	GetTaskByID(context.Context, string) (grading.Task, error)
+	GetResult(context.Context, int64, int) (grading.Result, error)
+	GetSubmissionVersion(context.Context, int64, int) (grading.Submission, error)
+	MarkRunning(context.Context, grading.Task) (grading.Task, error)
+	MarkSucceeded(context.Context, grading.Task, grading.ScoreResult) error
+	MarkFailure(context.Context, grading.Task, string, string, time.Duration) (bool, error)
+}
+
+type taskBroker interface {
+	Consume(context.Context, string) (<-chan amqp.Delivery, error)
+	Publish(context.Context, string, queue.Payload) error
 }
 
 func New(store *grading.Store, broker *queue.Broker, cfg config.Config, logger *slog.Logger) *Worker {
@@ -161,14 +175,21 @@ func (w *Worker) fail(ctx context.Context, msg amqp.Delivery, task grading.Task,
 			jitter = time.Duration(rand.Intn(maxMS+1)) * time.Millisecond
 		}
 	}
-	if err := w.store.MarkFailure(ctx, task, next, cause.Error(), retry+jitter); err != nil {
+	applied, err := w.store.MarkFailure(ctx, task, next, cause.Error(), retry+jitter)
+	if err != nil {
 		w.log("worker_mark_failure", map[string]any{"task_id": task.TaskID, "reason": err.Error()})
 		_ = msg.Nack(false, true)
 		return
 	}
-	if current, err := w.store.GetTaskByID(ctx, task.TaskID); err == nil && grading.IsTerminal(current.Status) {
+	if !applied {
 		_ = msg.Ack(false)
 		return
+	}
+	if next == grading.StatusPending {
+		if current, err := w.store.GetTaskByID(ctx, task.TaskID); err == nil && grading.IsTerminal(current.Status) {
+			_ = msg.Ack(false)
+			return
+		}
 	}
 	payload := queue.Payload{
 		TaskID:            task.TaskID,

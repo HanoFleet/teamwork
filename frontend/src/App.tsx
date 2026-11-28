@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import remarkGfm from "remark-gfm";
 import { AssignmentsPage } from "./Assignments";
+import { TaskAuditGate } from "./pages/TaskAudit";
 import { AskPage } from "./Ask";
 import {
   ApiError,
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/materials" element={<MaterialsGate push={push} />} />
         <Route path="/ask" element={<AskGate push={push} />} />
         <Route path="/assignments" element={<AssignmentsGate push={push} />} />
+        <Route path="/task-audit" element={<TaskAuditGate />} />
         <Route path="*" element={<Navigate to="/materials" replace />} />
       </Routes>
       <div className="toasts" aria-live="polite">
@@ -450,6 +452,9 @@ function MaterialsPage({ me, push }: { me: Me; push: (text: string) => void }) {
           <button type="button" onClick={() => navigate("/assignments")}>
             作业
           </button>
+          {me.role === "teacher" && (
+            <button type="button" onClick={() => navigate("/task-audit")}>任务审计</button>
+          )}
           <button type="button" className="nav-ask" onClick={() => navigate("/ask")}>
             问答
           </button>

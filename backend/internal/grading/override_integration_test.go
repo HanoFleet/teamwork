@@ -183,7 +183,7 @@ func TestRealTeacherOverrideTransactions(t *testing.T) {
 			t.Fatal(err)
 		}
 		before, _ := service.store.GetResult(ctx, id, job.SubmissionVersion)
-		if err := service.store.MarkFailure(ctx, job, StatusDead, "synthetic model unavailable", 0); err != nil {
+		if _, err := service.store.MarkFailure(ctx, job, StatusDead, "synthetic model unavailable", 0); err != nil {
 			t.Fatal(err)
 		}
 		after, err := service.store.GetResult(ctx, id, job.SubmissionVersion)

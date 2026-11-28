@@ -1,0 +1,44 @@
+[
+  {
+    "file": "reports/lesson11/acceptance/integration.log",
+    "original": "reports/remediation-batch03/local-batch-07-20261128/gate-check-1795846900583538300/full-api-async.log",
+    "source_sha256": "fef9979f0b9f7f1453aace55b11ebd565432f7fd12337e29d06fe225a36028c1",
+    "published_sha256": "5baa85e700598cb5fa5a8e161434675ec333fa2a2cffaa7540cb9634a71fb3ef",
+    "transcoded": true
+  },
+  {
+    "file": "reports/lesson11/acceptance/openspec-strict.log",
+    "original": "reports/remediation-batch03/local-batch-07-20261128/raw/strict-pinned.log",
+    "source_sha256": "bea0a41334cec2657428b29e3556eca0124bbc0a9401a544eab973dba1d66cf4",
+    "published_sha256": "bea0a41334cec2657428b29e3556eca0124bbc0a9401a544eab973dba1d66cf4",
+    "transcoded": false
+  },
+  {
+    "file": "reports/lesson11/acceptance/mysql-locks.log",
+    "original": "reports/remediation-batch03/local-batch-04-20261128/raw/locks-retry.log",
+    "source_sha256": "f171b29149a776c2908d52515054378858e337d24c3ebaaa940d9e451b503429",
+    "published_sha256": "09d72e35111bee539b07addfb5b3e16cc57b96b223f92bf3234870f47b608b2d",
+    "transcoded": true
+  },
+  {
+    "file": "reports/lesson11/acceptance/mysql-pool.log",
+    "original": "reports/remediation-batch03/local-batch-05-20261128/raw/mysql-pool-final.log",
+    "source_sha256": "7744c1e081afc706a218786c94674d291d5a443e55215fcbd97cd64b94a5c1cd",
+    "published_sha256": "7744c1e081afc706a218786c94674d291d5a443e55215fcbd97cd64b94a5c1cd",
+    "transcoded": false
+  },
+  {
+    "file": "reports/lesson11/performance/aggregate.json",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/aggregate.json",
+    "source_sha256": "d2fca81abddee12928ea2de0f4b96e008fc911492b470c49a25894e3f35f30eb",
+    "published_sha256": "1552ae833e5094389e97742c97c6b2069c72aab22a1b4caf71f967fda3ac384b",
+    "transcoded": true
+  },
+  {
+    "file": "reports/lesson11/performance/sampler-frozen.json",
+    "original": "reports/remediation-batch03/phase-3.6/candidate-20261127/sampler-frozen.json",
+    "source_sha256": "562be5f30c2150460945019e34b483049e19e27ccb6fe30cf00093948bec5d28",
+    "published_sha256": "faf0f58fd650e3db19f0d76bba214d956ec4816c4214e65da6ba253e6851cf72",
+    "transcoded": true
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "current_path": "blobs/sha256/594ecf71e6d84a2d4f83063f05035bebf799f59f8449cb95c32122553ed3fffd:worker",
+    "current_member_sha256": "ccb423429939b70a2ac73a8a18ac9a6b8916da441467e295b60acc68f53bcff7",
+    "previous_path": "blobs/sha256/572e09dc6464def08c14dac42b82b2a93e42d56a31f348a42acc237218f83ea9:worker",
+    "previous_member_sha256": "d7165f729baed9cd6e99706b57ebaea40d0ded42e6e438540f7c0e4c79b191e3",
+    "previous_lines": [
+      6958,
+      6960
+    ],
+    "current_lines": [
+      6946,
+      6948
+    ],
+    "exact_public_literal_counts": [
+      2,
+      1
+    ],
+    "public_literal_sha256": [
+      "449686891e9fe82afdd2c8582937d1069c3c2267a1345400f88dd52b966108c1",
+      "78aeae192c1205560eac7f6c2ce53d8ad2c0c01103f60c973322da06580b3c46"
+    ],
+    "value_sha256": "a4474cb3a529c1bb228e56a6671cd72126e6941a6e9b806df41eb268361a7139",
+    "rule": "credential-assignment",
+    "scope": "image",
+    "source_review": "59f775766959f3cc0371e3054c47ea4b9a19e658b7c96d707a2cf09a0e1c44fc",
+    "actual_credential": false
+  },
+  {
+    "current_path": "blobs/sha256/6d73944b2270b102aba1d870f93067bdbbc49d263d8efb356afbf2c967212287:server",
+    "current_member_sha256": "1b4d2b5838fada1d91a3045ad96910212986a9df7ba1a1ba9694c993817112a8",
+    "previous_path": "blobs/sha256/187122e7e6ea621c30280d44bcc2a9fa6ab59d03ca2e0a45ed2f2d42f788c309:server",
+    "previous_member_sha256": "b29841a1e69abecffdfddb626cd3835d309c8a5298c794787be961e315bdab9f",
+    "previous_lines": [
+      7863,
+      7865
+    ],
+    "current_lines": [
+      7877,
+      7879
+    ],
+    "exact_public_literal_counts": [
+      2,
+      1
+    ],
+    "public_literal_sha256": [
+      "449686891e9fe82afdd2c8582937d1069c3c2267a1345400f88dd52b966108c1",
+      "78aeae192c1205560eac7f6c2ce53d8ad2c0c01103f60c973322da06580b3c46"
+    ],
+    "value_sha256": "a4474cb3a529c1bb228e56a6671cd72126e6941a6e9b806df41eb268361a7139",
+    "rule": "credential-assignment",
+    "scope": "image",
+    "source_review": "59f775766959f3cc0371e3054c47ea4b9a19e658b7c96d707a2cf09a0e1c44fc",
+    "actual_credential": false
+  }
+]

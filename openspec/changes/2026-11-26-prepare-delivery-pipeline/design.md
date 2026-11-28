@@ -117,4 +117,8 @@ R042的跨组完整条件继续保留：七类规范检查、至少3份四字段
 
 ## A-stage authorization
 
+### 第六批精确镜像成员路径更新
+
+AMQP 依赖的公开脱敏字面量在重新构建后的 API 与 Worker 二进制中各命中两次。旧镜像及其原例外快照随历史证据保留。现行文件仅将这两个已验证旧路径替换为新镜像层内的精确路径，作用域与规则一致，到期日仍为 2026-12-23。替代检查逐字节核对固定依赖源字面量、旧新成员哈希及原扫描指纹。其他镜像层仍按原扫描规则阻断。 [复核原件](../../../reports/remediation-batch03/local-batch-06-20261128/application-proof.json)
+
 The user authorized local implementation and three independent automated verification contexts. D01 preserves runtime keyword degradation and DB 503. D03 values are test and probe settings. D04/D06/D08 remote inputs and release freeze remain pending. D09 original exceptions stay unchanged. Local OCI exports and CI configuration are A evidence only.

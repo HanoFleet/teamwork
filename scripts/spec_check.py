@@ -19,6 +19,16 @@ BASE_SPECS = ROOT / "openspec" / "specs"
 
 # 每个活动 change 的专属检查项。新增 change 时必须在这里登记，避免漏检。
 CHANGE_RULES: dict[str, dict[str, object]] = {
+    "2026-11-27-retain-mysql-idle-connections": {
+        "capabilities": ["platform-foundation"],
+        "anchors": ["10", "30", "400", "403", "404", "503"],
+        "min_tasks": 3,
+    },
+    "2026-11-26-prepare-mobile-h5": {
+        "capabilities": ["mobile-browser"],
+        "anchors": ["R021", "R055", "390×844", "202", "404"],
+        "min_tasks": 4,
+    },
     "2026-11-26-prepare-delivery-pipeline": {
         "capabilities": ["delivery-pipeline"],
         "anchors": ["keyword", "400", "403", "404", "503", "180", "40"],

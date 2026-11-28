@@ -1,0 +1,6 @@
+=== RUN   TestRealIdlePoolKeepsTenConnections
+    idle_pool_integration_test.go:70: reused 10 distinct connections; idle=10; blocked acquisitions=2
+    idle_pool_integration_test.go:100: 20 queries completed after SQL error and cancellation; open=10 idle=10 in use=0
+--- PASS: TestRealIdlePoolKeepsTenConnections (0.33s)
+PASS
+ok  	campusclaw/internal/db	0.337s

@@ -1,0 +1,17 @@
+✓ change/2026-10-14-upgrade-material-library
+✓ change/2026-11-23-remediate-gate
+✓ change/2026-11-23-remediate-security
+✓ change/2026-11-24-prepare-guidance
+✓ change/2026-11-24-prepare-mistakes
+✓ change/2026-11-24-prepare-override
+✓ change/2026-11-24-prepare-retrieval-isolation
+✓ change/2026-11-25-prepare-skill-observability
+✓ change/2026-11-26-prepare-delivery-pipeline
+✓ change/2026-11-26-prepare-mobile-h5
+✓ change/2026-11-27-retain-mysql-idle-connections
+✓ spec/async-grading
+✓ spec/auth-upload
+✓ spec/knowledge-retrieval
+✓ spec/platform-foundation
+✓ spec/security-hardening
+Totals: 16 passed, 0 failed (16 items)

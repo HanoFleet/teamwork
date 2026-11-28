@@ -14,15 +14,25 @@ import (
 )
 
 type skillPatchRequest struct {
+	ignoredConfigIdentity
 	Name        *string `json:"name"`
 	Description *string `json:"description"`
 	Enabled     *bool   `json:"enabled"`
 }
 
 type assistantPatchRequest struct {
+	ignoredConfigIdentity
 	Name         *string `json:"name"`
 	SystemPrompt *string `json:"system_prompt"`
 	Enabled      *bool   `json:"enabled"`
+}
+
+// The session supplies identity. These legacy fields are accepted and ignored
+// while every other unknown field still fails strict decoding.
+type ignoredConfigIdentity struct {
+	ClassID json.RawMessage `json:"class_id"`
+	UserID  json.RawMessage `json:"user_id"`
+	Role    json.RawMessage `json:"role"`
 }
 
 func (s *Server) listSkills(w http.ResponseWriter, r *http.Request) {

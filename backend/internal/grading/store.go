@@ -304,30 +304,31 @@ func (s *Store) MarkSucceeded(ctx context.Context, task Task, score ScoreResult)
 	return s.commitModel(ctx, task, score)
 }
 
-func (s *Store) MarkFailure(ctx context.Context, task Task, nextStatus, message string, retryIn time.Duration) error {
+// MarkFailure reports whether it committed the requested failure transition.
+func (s *Store) MarkFailure(ctx context.Context, task Task, nextStatus, message string, retryIn time.Duration) (bool, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer func() { _ = tx.Rollback() }()
 	if _, err := lockSubmission(ctx, tx, task.SubmissionID); err != nil {
-		return err
+		return false, err
 	}
 	var currentStatus string
 	if err := tx.QueryRowContext(ctx, `SELECT status FROM grade_tasks WHERE task_id=?`, task.TaskID).Scan(&currentStatus); err != nil {
-		return err
+		return false, err
 	}
 	if IsTerminal(currentStatus) {
-		return tx.Commit()
+		return false, tx.Commit()
 	}
 	var source string
 	err = tx.QueryRowContext(ctx, `SELECT score_source FROM grade_results WHERE submission_id=? AND version=? FOR UPDATE`, task.SubmissionID, task.SubmissionVersion).Scan(&source)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return err
+		return false, err
 	}
 	if source == "teacher" {
 		_ = tx.Rollback()
-		return s.commitModel(ctx, task, ScoreResult{})
+		return false, s.commitModel(ctx, task, ScoreResult{})
 	}
 	msg := strings.TrimSpace(message)
 	if len(msg) > 512 {
@@ -338,19 +339,19 @@ func (s *Store) MarkFailure(ctx context.Context, task Task, nextStatus, message 
 			UPDATE grade_tasks
 			SET status='pending', error=?, next_run_at=DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? MICROSECOND), updated_at=UTC_TIMESTAMP(), finished_at=NULL
 			WHERE task_id=?`, msg, retryIn.Microseconds(), task.TaskID); err != nil {
-			return err
+			return false, err
 		}
 	} else {
 		if _, err := tx.ExecContext(ctx, `
 			UPDATE grade_tasks
 			SET status=?, error=?, finished_at=UTC_TIMESTAMP(), next_run_at=NULL, updated_at=UTC_TIMESTAMP()
 			WHERE task_id=?`, nextStatus, msg, task.TaskID); err != nil {
-			return err
+			return false, err
 		}
 	}
 	if _, err := tx.ExecContext(ctx, `
 		UPDATE submissions SET status='submitted', updated_at=UTC_TIMESTAMP() WHERE id=?`, task.SubmissionID); err != nil {
-		return err
+		return false, err
 	}
 	if IsTerminal(nextStatus) {
 		usage := audit.Usage(ctx)
@@ -363,8 +364,11 @@ func (s *Store) MarkFailure(ctx context.Context, task Task, nextStatus, message 
 		}
 		duration := int(time.Since(task.CreatedAt).Milliseconds())
 		if err := audit.ObserveTx(ctx, tx, task.TaskID, audit.Entry{OperatorID: task.StudentID, OperatorUsername: "worker", OperatorRole: "system", ClassID: task.ClassID, Operation: "skill.terminal", ObjectType: "task", ObjectID: task.TaskID, ResultStatus: audit.StatusFailure, SkillKey: "grade", DurationMS: &duration, Usage: usage, RequestID: task.TaskID}); err != nil {
-			return err
+			return false, err
 		}
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return false, err
+	}
+	return true, nil
 }

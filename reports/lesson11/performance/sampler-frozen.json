@@ -1,0 +1,6 @@
+{
+  "run_sha256": "59b3100075f8b2f5cdd9a3ccb6f9af4fb318f1e7e13a7253b5daa3cb2f21de86",
+  "worker_sha256": "2b0d80a9374fed590043e38e59ee6723d519e1e6b29401872475051e78a916f7",
+  "orchestrator_sha256": "873622a0a6e7b7e99fcd85d989136ddfba13ae0b9acddd6142f348e9252af06e",
+  "timeout_classification_local_test_exit": 0
+}

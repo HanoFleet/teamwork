@@ -58,6 +58,9 @@ export function AskPage({
           <button type="button" className="nav-ask" onClick={() => navigate("/materials")}>
             材料
           </button>
+          {me.role === "teacher" && (
+            <button type="button" onClick={() => navigate("/task-audit")}>任务审计</button>
+          )}
           <button type="button" onClick={onLogout}>
             登出
           </button>

@@ -52,14 +52,41 @@ func TestPhase32AnonymousNeverReachesDependencies(t *testing.T) {
 	vector := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { vectorCalls.Add(1); w.WriteHeader(500) }))
 	defer vector.Close()
 	s := New(config.Config{EmbeddingURL: "local", ChatURL: "local", QdrantURL: vector.URL}, db, slog.New(slog.NewTextHandler(io.Discard, nil)))
-	for _, tc := range []struct{ method, path string }{{"POST", "/api/search"}, {"POST", "/api/skills/guide/run"}, {"POST", "/api/skills/explain/run"}, {"PATCH", "/api/submissions/1/grade-result"}, {"GET", "/api/submissions/1/grade-result"}} {
-		w := httptest.NewRecorder()
-		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(`{"query":"alpha"}`))
-		req.Header.Set("Content-Type", "application/json")
-		s.Handler().ServeHTTP(w, req)
-		if w.Code != 401 {
-			t.Fatal(tc, w.Code, w.Body.String())
-		}
+	for _, tc := range []struct{ method, path string }{
+		{"GET", "/api/submissions/1/grade-result"},
+		{"PATCH", "/api/submissions/1/grade-result"},
+		{"POST", "/api/logout"},
+		{"GET", "/api/me"},
+		{"GET", "/api/csrf-nonce"},
+		{"GET", "/api/materials"},
+		{"POST", "/api/materials"},
+		{"GET", "/api/materials/1"},
+		{"GET", "/api/materials/1/file"},
+		{"POST", "/api/materials/1/reindex"},
+		{"POST", "/api/search"},
+		{"POST", "/api/ask"},
+		{"GET", "/api/assignments"},
+		{"POST", "/api/assignments/1/submissions"},
+		{"POST", "/api/submissions/1/grade"},
+		{"GET", "/api/tasks/00000000000000000000000000"},
+		{"GET", "/api/skills"},
+		{"PATCH", "/api/skills/grade"},
+		{"GET", "/api/assistants"},
+		{"PATCH", "/api/assistants/1"},
+		{"POST", "/api/skills/grade/run"},
+		{"POST", "/api/skills/guide/run"},
+		{"POST", "/api/skills/explain/run"},
+		{"GET", "/api/audit-logs"},
+	} {
+		t.Run(tc.method+" "+tc.path, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(`{"query":"alpha"}`))
+			req.Header.Set("Content-Type", "application/json")
+			s.Handler().ServeHTTP(w, req)
+			if w.Code != http.StatusUnauthorized {
+				t.Fatal(w.Code, w.Body.String())
+			}
+		})
 	}
 	if sqlCalls.Load() != 0 || vectorCalls.Load() != 0 {
 		t.Fatal("anonymous request reached SQL/vector", sqlCalls.Load(), vectorCalls.Load())

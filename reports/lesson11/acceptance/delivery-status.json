@@ -1,0 +1,355 @@
+{
+  "source": "reports/remediation-batch03/local-batch-09-20261128/ledger.json",
+  "source_sha256": "5068762017b635b872a24af10f2cff7e26201e158c002069837eec986601fc73",
+  "counts": {
+    "technical": {
+      "PASS": 40,
+      "PARTIAL": 23,
+      "NOT_VERIFIED": 3
+    },
+    "disposition": {
+      "COMPLETED": 51,
+      "WAIVED": 3,
+      "DEFERRED": 10,
+      "REQUIRED": 2
+    },
+    "required_delta": -1
+  },
+  "required_ids": [
+    "R042",
+    "R047"
+  ],
+  "code_coverage": "WAIVED",
+  "items": [
+    {
+      "id": "R001",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R002",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R003",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R004",
+      "technical_status": "NOT_VERIFIED",
+      "disposition": "WAIVED"
+    },
+    {
+      "id": "R005",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R006",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R007",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R008",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R009",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R010",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R011",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R012",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R013",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R014",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R015",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R016",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R017",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R018",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R019",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R020",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R021",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R022",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R023",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R024",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R025",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R026",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R027",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R028",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R029",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R030",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R031",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R032",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R033",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R034",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R035",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R036",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R037",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R038",
+      "technical_status": "NOT_VERIFIED",
+      "disposition": "WAIVED"
+    },
+    {
+      "id": "R039",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R040",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R041",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R042",
+      "technical_status": "PARTIAL",
+      "disposition": "REQUIRED"
+    },
+    {
+      "id": "R043",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R044",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R045",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R046",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R047",
+      "technical_status": "PARTIAL",
+      "disposition": "REQUIRED"
+    },
+    {
+      "id": "R048",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R049",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R050",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R051",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R052",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R053",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R054",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R055",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R056",
+      "technical_status": "NOT_VERIFIED",
+      "disposition": "WAIVED"
+    },
+    {
+      "id": "R057",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R058",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R059",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R060",
+      "technical_status": "PARTIAL",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R061",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R062",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    },
+    {
+      "id": "R063",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R064",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R065",
+      "technical_status": "PASS",
+      "disposition": "COMPLETED"
+    },
+    {
+      "id": "R066",
+      "technical_status": "PARTIAL",
+      "disposition": "DEFERRED"
+    }
+  ]
+}

@@ -68,7 +68,10 @@ func TestRealObservationStaleAttempts(t *testing.T) {
 				t.Fatal(err)
 			}
 			score := ScoreResult{Score: 37, Feedback: "synthetic accepted result", Usage: map[string]any{"usage_status": "known", "total_tokens": 7}}
-			fail := func() error { return store.MarkFailure(ctx, job, StatusFailed, "synthetic permanent failure", 0) }
+			fail := func() error {
+				_, err := store.MarkFailure(ctx, job, StatusFailed, "synthetic permanent failure", 0)
+				return err
+			}
 			succeed := func() error { return store.MarkSucceeded(ctx, job, score) }
 			var wantTask, wantFact string
 			if first == "success" {

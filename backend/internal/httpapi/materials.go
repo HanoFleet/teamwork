@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"campusclaw/internal/chunk"
+	"campusclaw/internal/logging"
 	"campusclaw/internal/materials"
 )
 
@@ -259,7 +260,10 @@ func (s *Server) uploadMaterial(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.retr != nil {
 		if indexErr := s.retr.IndexMaterial(r.Context(), id, chunk.Options{Strategy: chunk.StrategyAuto}); indexErr != nil {
-			log.Printf("index material %d after upload: %v", id, indexErr)
+			if s.logger != nil {
+				s.logger.Warn("material_index_failed", "request_id", logging.RequestID(r.Context()),
+					"material_id", id, "reason", "index_unavailable")
+			}
 		}
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"id": id, "title": title})

@@ -227,9 +227,51 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 }
 .ask-composer input { flex: 1; }
 
+.assignment-card {
+  width: min(720px, calc(100% - 32px));
+  margin: 24px auto;
+}
+.assignment-card select, .assignment-card textarea { width: 100%; min-width: 0; }
+.assignment-task { margin-top: 16px; overflow-wrap: anywhere; }
+.assignment-task-id { margin-top: 0; }
+
+@media (max-width: 767px) {
+  .assignment-card { padding: 16px; }
+  .assignment-card button, .assignment-card select { min-height: 44px; }
+}
+
 @media (max-width: 800px) {
   .top { flex-wrap: wrap; }
   .workspace { grid-template-columns: 1fr; }
   .detail { border-left: 0; border-top: 1px solid var(--line); }
   .cards.grid { grid-template-columns: 1fr; }
+}
+
+.top-actions { flex-wrap: wrap; }
+.audit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  align-items: start;
+}
+.audit-layout > .card { padding: 16px; min-width: 0; }
+.audit-layout h1, .audit-layout h2, .audit-layout p { margin: 0; }
+.audit-filters, .audit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.audit-filters input { width: 100%; min-width: 0; }
+.audit-events { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.audit-fields { margin: 0; }
+.audit-fields dt { color: var(--muted); font-size: 0.85rem; }
+.audit-fields dd { margin: 0; }
+.audit-layout { overflow-wrap: anywhere; }
+.audit-layout .empty { padding: 8px 0; }
+.audit-loading { padding: 8px; background: var(--bg); border-radius: 8px; }
+@media (max-width: 767px) {
+  .audit-layout { grid-template-columns: minmax(0, 1fr); }
+  .audit-filters { grid-template-columns: minmax(0, 1fr); }
+  .audit-task { scroll-margin-top: 96px; }
 }

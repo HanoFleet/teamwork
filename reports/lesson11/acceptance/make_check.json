@@ -1,0 +1,117 @@
+{
+  "command": "make check",
+  "exit_code": 0,
+  "source_manifest_sha256": "36f0880efc430c30c933a0a5ee067c03654888c9fcc5f0db68b19bcddb7b4d42",
+  "runtime_identity": "tree-8cf91a2e117989a0a51ce4a304e73303bac7e17954ef74c9dbb44cc0f82513e1",
+  "steps": [
+    {
+      "name": "scanner-unit",
+      "category": "unit",
+      "exit_code": 0,
+      "seconds": 27.062
+    },
+    {
+      "name": "case-structure",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 0.313
+    },
+    {
+      "name": "http-authz",
+      "category": "HTTP/DB",
+      "exit_code": 0,
+      "seconds": 8.89
+    },
+    {
+      "name": "spec_check",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 0.281
+    },
+    {
+      "name": "standards_check",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 0.141
+    },
+    {
+      "name": "layer_check",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 0.14
+    },
+    {
+      "name": "security_static",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 0.125
+    },
+    {
+      "name": "repository-secrets",
+      "category": "current/history/diff scan",
+      "exit_code": 0,
+      "seconds": 210.875
+    },
+    {
+      "name": "strict",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 9.954
+    },
+    {
+      "name": "go-format",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 0.235
+    },
+    {
+      "name": "latency-contract",
+      "category": "unit",
+      "exit_code": 0,
+      "seconds": 4.687
+    },
+    {
+      "name": "layer-mutation",
+      "category": "static-counterexample",
+      "exit_code": 0,
+      "seconds": 0.516
+    },
+    {
+      "name": "go-unit",
+      "category": "unit",
+      "exit_code": 0,
+      "seconds": 57.422
+    },
+    {
+      "name": "go-vet",
+      "category": "static",
+      "exit_code": 0,
+      "seconds": 11.219
+    },
+    {
+      "name": "frontend-build",
+      "category": "build",
+      "exit_code": 0,
+      "seconds": 10.344
+    },
+    {
+      "name": "full-api-async",
+      "category": "HTTP/DB/async",
+      "exit_code": 0,
+      "seconds": 203.953
+    },
+    {
+      "name": "nonce",
+      "category": "HTTP/DB/concurrency",
+      "exit_code": 0,
+      "seconds": 47.718
+    },
+    {
+      "name": "browser",
+      "category": "browser",
+      "exit_code": 0,
+      "seconds": 8.844
+    }
+  ],
+  "source_receipt_sha256": "d4af7858e3209d2cbff91d1f69ac9e0028d0c51cb8bc2b1fd3bbb04a1bcbea26"
+}
