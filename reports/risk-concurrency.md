@@ -18,7 +18,11 @@ if ($PSVersionTable.PSVersion -lt [version]'7.3') {
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandArgumentPassing = 'Standard'
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-Set-Location 'E:\proj\teamwork-main-latest'
+# 从本仓库根目录执行以下命令。
+if (-not (Test-Path -LiteralPath 'docker-compose.yml' -PathType Leaf) -or
+    -not (Test-Path -LiteralPath '.env.example' -PathType Leaf)) {
+    throw '请进入本仓库根目录后重新执行。'
+}
 $Student = 'student_a1'
 $StudentPassword = '<填写本次隔离环境的新密码，至少12位英文字母、数字或连字符>'
 if ($StudentPassword -notmatch '^[A-Za-z0-9-]{12,}$') {
