@@ -1,0 +1,152 @@
+started=2026-11-30T08:59:53.6002157+08:00 cwd=backend command=go test -count=1 -v ./internal/httpapi ./internal/retrieval ./internal/grading ./internal/audit exit=0
+=== RUN   TestPublicRouteRejections
+=== RUN   TestPublicRouteRejections/GET_/health?x=1
+=== RUN   TestPublicRouteRejections/POST_/health
+=== RUN   TestPublicRouteRejections/GET_/api/not-registered
+=== RUN   TestPublicRouteRejections/GET_/uploads/guessed.txt
+--- PASS: TestPublicRouteRejections (0.06s)
+    --- PASS: TestPublicRouteRejections/GET_/health?x=1 (0.06s)
+    --- PASS: TestPublicRouteRejections/POST_/health (0.00s)
+    --- PASS: TestPublicRouteRejections/GET_/api/not-registered (0.00s)
+    --- PASS: TestPublicRouteRejections/GET_/uploads/guessed.txt (0.00s)
+=== RUN   TestHealthRejectionOmitsRequestSecrets
+--- PASS: TestHealthRejectionOmitsRequestSecrets (0.00s)
+=== RUN   TestPhase32AnonymousNeverReachesDependencies
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/submissions/1/grade-result
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/PATCH_/api/submissions/1/grade-result
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/logout
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/me
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/csrf-nonce
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/materials
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/materials
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/materials/1
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/materials/1/file
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/materials/1/reindex
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/search
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/ask
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/assignments
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/assignments/1/submissions
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/submissions/1/grade
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/tasks/00000000000000000000000000
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/skills
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/PATCH_/api/skills/grade
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/assistants
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/PATCH_/api/assistants/1
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/skills/grade/run
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/skills/guide/run
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/POST_/api/skills/explain/run
+=== RUN   TestPhase32AnonymousNeverReachesDependencies/GET_/api/audit-logs
+--- PASS: TestPhase32AnonymousNeverReachesDependencies (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/submissions/1/grade-result (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/PATCH_/api/submissions/1/grade-result (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/logout (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/me (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/csrf-nonce (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/materials (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/materials (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/materials/1 (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/materials/1/file (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/materials/1/reindex (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/search (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/ask (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/assignments (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/assignments/1/submissions (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/submissions/1/grade (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/tasks/00000000000000000000000000 (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/skills (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/PATCH_/api/skills/grade (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/assistants (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/PATCH_/api/assistants/1 (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/skills/grade/run (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/skills/guide/run (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/POST_/api/skills/explain/run (0.00s)
+    --- PASS: TestPhase32AnonymousNeverReachesDependencies/GET_/api/audit-logs (0.00s)
+=== RUN   TestSecurityValidationRejectsWithoutWrites
+=== RUN   TestSecurityValidationRejectsWithoutWrites/unknown_config_field
+=== RUN   TestSecurityValidationRejectsWithoutWrites/invalid_enabled_type
+=== RUN   TestSecurityValidationRejectsWithoutWrites/overlong_config_name
+=== RUN   TestSecurityValidationRejectsWithoutWrites/invalid_audit_limit
+=== RUN   TestSecurityValidationRejectsWithoutWrites/invalid_audit_operator
+=== RUN   TestSecurityValidationRejectsWithoutWrites/invalid_audit_time
+=== RUN   TestSecurityValidationRejectsWithoutWrites/audit_query_unavailable
+--- PASS: TestSecurityValidationRejectsWithoutWrites (0.00s)
+    --- PASS: TestSecurityValidationRejectsWithoutWrites/unknown_config_field (0.00s)
+    --- PASS: TestSecurityValidationRejectsWithoutWrites/invalid_enabled_type (0.00s)
+    --- PASS: TestSecurityValidationRejectsWithoutWrites/overlong_config_name (0.00s)
+    --- PASS: TestSecurityValidationRejectsWithoutWrites/invalid_audit_limit (0.00s)
+    --- PASS: TestSecurityValidationRejectsWithoutWrites/invalid_audit_operator (0.00s)
+    --- PASS: TestSecurityValidationRejectsWithoutWrites/invalid_audit_time (0.00s)
+    --- PASS: TestSecurityValidationRejectsWithoutWrites/audit_query_unavailable (0.00s)
+=== RUN   TestStudentWritesAndUnavailableSkills
+=== RUN   TestStudentWritesAndUnavailableSkills/PATCH_/api/skills/grade
+=== RUN   TestStudentWritesAndUnavailableSkills/PATCH_/api/assistants/1
+=== RUN   TestStudentWritesAndUnavailableSkills/POST_/api/skills/unknown/run
+=== RUN   TestStudentWritesAndUnavailableSkills/POST_/api/skills/guide/run
+--- PASS: TestStudentWritesAndUnavailableSkills (0.00s)
+    --- PASS: TestStudentWritesAndUnavailableSkills/PATCH_/api/skills/grade (0.00s)
+    --- PASS: TestStudentWritesAndUnavailableSkills/PATCH_/api/assistants/1 (0.00s)
+    --- PASS: TestStudentWritesAndUnavailableSkills/POST_/api/skills/unknown/run (0.00s)
+    --- PASS: TestStudentWritesAndUnavailableSkills/POST_/api/skills/guide/run (0.00s)
+=== RUN   TestSameClassPeerCannotEnterGradingTransaction
+=== RUN   TestSameClassPeerCannotEnterGradingTransaction//api/submissions/42/grade_{}
+=== RUN   TestSameClassPeerCannotEnterGradingTransaction//api/submissions/999/grade_{}
+=== RUN   TestSameClassPeerCannotEnterGradingTransaction//api/skills/grade/run_{"submission_id":42}
+=== RUN   TestSameClassPeerCannotEnterGradingTransaction//api/skills/grade/run_{"submission_id":999}
+--- PASS: TestSameClassPeerCannotEnterGradingTransaction (0.00s)
+    --- PASS: TestSameClassPeerCannotEnterGradingTransaction//api/submissions/42/grade_{} (0.00s)
+    --- PASS: TestSameClassPeerCannotEnterGradingTransaction//api/submissions/999/grade_{} (0.00s)
+    --- PASS: TestSameClassPeerCannotEnterGradingTransaction//api/skills/grade/run_{"submission_id":42} (0.00s)
+    --- PASS: TestSameClassPeerCannotEnterGradingTransaction//api/skills/grade/run_{"submission_id":999} (0.00s)
+=== RUN   TestStrictConfigurationDecodingAcceptsIgnoredIdentity
+--- PASS: TestStrictConfigurationDecodingAcceptsIgnoredIdentity (0.00s)
+PASS
+ok  	campusclaw/internal/httpapi	5.403s
+=== RUN   TestRealEmbeddingFailureAndRecovery
+    embedding_failure_integration_test.go:25: requires owned MySQL and Qdrant
+--- SKIP: TestRealEmbeddingFailureAndRecovery (0.00s)
+=== RUN   TestIsolationContractSQLAndVector
+=== RUN   TestIsolationContractSQLAndVector/system_history_discarded_before_chat
+=== RUN   TestIsolationContractSQLAndVector/paraphrase_vector_search_ranks_SQL_excerpts_without_vector_components
+--- PASS: TestIsolationContractSQLAndVector (0.01s)
+    --- PASS: TestIsolationContractSQLAndVector/system_history_discarded_before_chat (0.00s)
+    --- PASS: TestIsolationContractSQLAndVector/paraphrase_vector_search_ranks_SQL_excerpts_without_vector_components (0.00s)
+=== RUN   TestLocalSearchComponentTiming
+    performance_probe_test.go:32: requires the isolated performance fixture
+--- SKIP: TestLocalSearchComponentTiming (0.00s)
+=== RUN   TestRRFPrefersOverlap
+--- PASS: TestRRFPrefersOverlap (0.00s)
+=== RUN   TestRRFMissingListAddsNothing
+--- PASS: TestRRFMissingListAddsNothing (0.00s)
+PASS
+ok  	campusclaw/internal/retrieval	4.111s
+=== RUN   TestIdempotencyKey
+--- PASS: TestIdempotencyKey (0.00s)
+=== RUN   TestRealTeacherOverrideTransactions
+    override_integration_test.go:18: requires owned Phase3.2 MySQL
+--- SKIP: TestRealTeacherOverrideTransactions (0.00s)
+=== RUN   TestScoreLocalRange
+--- PASS: TestScoreLocalRange (0.00s)
+=== RUN   TestClassifySentinels
+--- PASS: TestClassifySentinels (0.00s)
+=== RUN   TestStateMachineHappyPath
+--- PASS: TestStateMachineHappyPath (0.00s)
+=== RUN   TestStateMachineTransientThenDead
+--- PASS: TestStateMachineTransientThenDead (0.00s)
+=== RUN   TestStateMachinePermanentFailed
+--- PASS: TestStateMachinePermanentFailed (0.00s)
+=== RUN   TestIllegalTransfers
+--- PASS: TestIllegalTransfers (0.00s)
+=== RUN   TestRetrySeconds
+--- PASS: TestRetrySeconds (0.00s)
+=== RUN   TestRealObservationStaleAttempts
+    terminal_observation_integration_test.go:19: requires owned Phase3.3 synthetic MySQL
+--- SKIP: TestRealObservationStaleAttempts (0.00s)
+PASS
+ok  	campusclaw/internal/grading	5.265s
+=== RUN   TestRealObservationTransactions
+    observation_integration_test.go:20: requires owned Phase3.3 synthetic MySQL
+--- SKIP: TestRealObservationTransactions (0.00s)
+=== RUN   TestUsageIsolationAndWhitelist
+--- PASS: TestUsageIsolationAndWhitelist (0.00s)
+PASS
+ok  	campusclaw/internal/audit	1.406s

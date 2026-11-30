@@ -1,0 +1,13 @@
+started=2026-11-30T09:01:35.9696872+08:00 cwd=backend command=go test -race -count=1 -v ./internal/grading ./internal/audit -run 'TestIdempotencyKey|TestRealObservationTransactions|TestRealTeacherOverrideTransactions' exit=0
+=== RUN   TestIdempotencyKey
+--- PASS: TestIdempotencyKey (0.00s)
+=== RUN   TestRealTeacherOverrideTransactions
+    override_integration_test.go:18: requires owned Phase3.2 MySQL
+--- SKIP: TestRealTeacherOverrideTransactions (0.00s)
+PASS
+ok  	campusclaw/internal/grading	2.963s
+=== RUN   TestRealObservationTransactions
+    observation_integration_test.go:20: requires owned Phase3.3 synthetic MySQL
+--- SKIP: TestRealObservationTransactions (0.00s)
+PASS
+ok  	campusclaw/internal/audit	1.285s

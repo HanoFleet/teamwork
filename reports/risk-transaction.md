@@ -373,3 +373,7 @@ Write-Host '本次检查通过；不回写历史红项，也未覆盖撤销故�
 ```
 
 
+# 2026-11-30 事务复验
+
+独立 MySQL 执行 [TestRealObservationTransactions](../backend/internal/audit/observation_integration_test.go)，测试写终态事实与审计后主动回滚，两表均为 0 行。另一子用例在 [ObserveTx](../backend/internal/audit/observation.go) 的审计写入位置注入超长 usage，审计拒绝后无终态残留。[TestRealTeacherOverrideTransactions](../backend/internal/grading/override_integration_test.go) 在 [教师覆写事务](../backend/internal/grading/override.go) 写评分后用不存在的审计操作者触发外键错误，验证评分 0 行、成功审计计数不变。两测试均退出 0。合成账号与作业由 [db.Seed](../backend/internal/db/db.go) 生成，观察数据由测试生成。 [复跑命令](testing-evidence-index.md#隔离-mysql-复跑) · [真实运行](test-runs/mysql.log)
+

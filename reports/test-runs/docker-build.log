@@ -1,0 +1,264 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.25kB 0.1s done
+#1 DONE 0.1s
+
+#2 [web internal] load build definition from Dockerfile
+#2 transferring dockerfile: 442B 0.0s done
+#2 DONE 0.1s
+
+#3 [api internal] load build definition from Dockerfile
+#3 transferring dockerfile: 661B 0.0s done
+#3 DONE 0.1s
+
+#4 [api internal] load metadata for docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#4 ...
+
+#5 [api internal] load metadata for docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+#5 ...
+
+#6 [web internal] load metadata for docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#6 ...
+
+#7 [web internal] load metadata for docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#7 ...
+
+#4 [api internal] load metadata for docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#4 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/alpine/manifests/sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp [2a03:2880:f10c:83:face:b00c:0:25de]:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#5 [api internal] load metadata for docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+#5 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/golang/manifests/sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp [2a03:2880:f10c:83:face:b00c:0:25de]:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#6 [web internal] load metadata for docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#6 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/node/manifests/sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp [2a03:2880:f10c:83:face:b00c:0:25de]:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#7 [web internal] load metadata for docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#7 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/nginx/manifests/sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp [2a03:2880:f10c:83:face:b00c:0:25de]:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+------
+ > [web internal] load metadata for docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10:
+------
+------
+ > [web internal] load metadata for docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a:
+------
+------
+ > [api internal] load metadata for docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab:
+------
+------
+ > [api internal] load metadata for docker.io/library/golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab:
+------
+ Image teamwork-b23-36341a91-web:245de172a88d02cfe8289084240bb575cbeed9af Building
+ Image teamwork-b23-36341a91-api:245de172a88d02cfe8289084240bb575cbeed9af Building
+Dockerfile:10
+
+--------------------
+
+   8 |      && CGO_ENABLED=0 GOOS=linux go build -trimpath -o /out/worker ./cmd/worker
+
+   9 |
+
+  10 | >>> FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+
+  11 |     RUN apk add --no-cache ca-certificates
+
+  12 |     COPY --from=build /out/server /server
+
+--------------------
+
+target api: failed to solve: alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab: failed to resolve source metadata for docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab: failed to do request: Head "https://registry-1.docker.io/v2/library/alpine/manifests/sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp [2a03:2880:f10c:83:face:b00c:0:25de]:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+41832 v0.37.1 <host-path> bake --file - --progress rawjson --metadata-file <host-path> --allow fs.read=<repo>\frontend --allow fs.read=<repo>\backend
+
+google.golang.org/grpc.(*ClientConn).Invoke
+
+	google.golang.org/grpc@v1.83.2/call.go:35
+
+github.com/moby/buildkit/frontend/gateway/pb.(*lLBBridgeClient).Solve
+
+	github.com/moby/buildkit@v0.33.0/frontend/gateway/pb/gateway_grpc.pb.go:105
+
+github.com/moby/buildkit/client.(*gatewayClientForBuild).Solve
+
+	github.com/moby/buildkit@v0.33.0/client/build.go:98
+
+github.com/moby/buildkit/frontend/gateway/grpcclient.(*grpcClient).Solve
+
+	github.com/moby/buildkit@v0.33.0/frontend/gateway/grpcclient/client.go:416
+
+github.com/docker/buildx/build.solve
+
+	github.com/docker/buildx/build/build.go:1402
+
+github.com/docker/buildx/build.BuildWithResultHandler.func2.4.2
+
+	github.com/docker/buildx/build/build.go:704
+
+github.com/moby/buildkit/frontend/gateway/grpcclient.(*grpcClient).Run
+
+	github.com/moby/buildkit@v0.33.0/frontend/gateway/grpcclient/client.go:219
+
+github.com/moby/buildkit/client.(*Client).Build.func2
+
+	github.com/moby/buildkit@v0.33.0/client/build.go:59
+
+github.com/moby/buildkit/client.(*Client).solve.func3
+
+	github.com/moby/buildkit@v0.33.0/client/solve.go:349
+
+golang.org/x/sync/errgroup.(*Group).Go.func1
+
+	golang.org/x/sync@v0.22.0/errgroup/errgroup.go:93
+
+runtime.goexit
+
+	runtime/asm_amd64.s:1771
+
+
+
+117  /usr/local/bin/dockerd --config-file /run/config/docker/daemon.json
+
+github.com/moby/buildkit/frontend/gateway.(*llbBridgeForwarder).Return
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/frontend/gateway/gateway.go:1033
+
+github.com/moby/buildkit/control/gateway.(*GatewayForwarder).Return
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/control/gateway/gateway.go:109
+
+github.com/moby/buildkit/frontend/gateway/pb._LLBBridge_Return_Handler.func1
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/frontend/gateway/pb/gateway_grpc.pb.go:523
+
+google.golang.org/grpc.getChainUnaryHandler.func1
+
+	/root/build-deb/engine/vendor/google.golang.org/grpc/server.go:1256
+
+github.com/moby/moby/v2/daemon/server/router/grpc.unaryInterceptor
+
+	/root/build-deb/engine/daemon/server/router/grpc/grpc.go:77
+
+google.golang.org/grpc.NewServer.chainUnaryServerInterceptors.chainUnaryInterceptors.func1
+
+	/root/build-deb/engine/vendor/google.golang.org/grpc/server.go:1247
+
+github.com/moby/buildkit/frontend/gateway/pb._LLBBridge_Return_Handler
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/frontend/gateway/pb/gateway_grpc.pb.go:525
+
+google.golang.org/grpc.(*Server).processUnaryRPC
+
+	/root/build-deb/engine/vendor/google.golang.org/grpc/server.go:1443
+
+google.golang.org/grpc.(*Server).handleStream
+
+	/root/build-deb/engine/vendor/google.golang.org/grpc/server.go:1858
+
+google.golang.org/grpc.(*Server).serveStreams.func2.1
+
+	/root/build-deb/engine/vendor/google.golang.org/grpc/server.go:1078
+
+runtime.goexit
+
+	/usr/local/go/src/runtime/asm_amd64.s:1771
+
+
+
+117  /usr/local/bin/dockerd --config-file /run/config/docker/daemon.json
+
+github.com/moby/buildkit/client/llb/sourceresolver.(*imageMetaResolver).ResolveImageConfig
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/client/llb/sourceresolver/imageresolver.go:51
+
+github.com/moby/buildkit/frontend/gateway/forwarder.(*BridgeClient).ResolveImageConfig
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/frontend/gateway/forwarder/forward.go:97
+
+github.com/moby/buildkit/frontend/dockerfile/builder.(*withResolveCache).ResolveImageConfig.func1
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/frontend/dockerfile/builder/resolvecache.go:37
+
+github.com/moby/buildkit/util/flightcontrol.(*CachedGroup[...]).Do.func1
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/util/flightcontrol/cached.go:43
+
+github.com/moby/buildkit/util/flightcontrol.(*call[...]).run
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/util/flightcontrol/flightcontrol.go:122
+
+sync.(*Once).doSlow
+
+	/usr/local/go/src/sync/once.go:78
+
+sync.(*Once).Do
+
+	/usr/local/go/src/sync/once.go:69
+
+runtime.goexit
+
+	/usr/local/go/src/runtime/asm_amd64.s:1771
+
+
+
+41832 v0.37.1 <host-path> bake --file - --progress rawjson --metadata-file <host-path> --allow fs.read=<repo>\frontend --allow fs.read=<repo>\backend
+
+google.golang.org/grpc.(*ClientConn).Invoke
+
+	google.golang.org/grpc@v1.83.2/call.go:35
+
+github.com/moby/buildkit/api/services/control.(*controlClient).Solve
+
+	github.com/moby/buildkit@v0.33.0/api/services/control/control_grpc.pb.go:88
+
+github.com/moby/buildkit/client.(*Client).solve.func2
+
+	github.com/moby/buildkit@v0.33.0/client/solve.go:337
+
+golang.org/x/sync/errgroup.(*Group).Go.func1
+
+	golang.org/x/sync@v0.22.0/errgroup/errgroup.go:93
+
+
+
+117  /usr/local/bin/dockerd --config-file /run/config/docker/daemon.json
+
+github.com/moby/buildkit/frontend/dockerfile/dockerfile2llb.(*dispatchContext).resolveBaseImage
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/frontend/dockerfile/dockerfile2llb/convert.go:704
+
+github.com/moby/buildkit/frontend/dockerfile/dockerfile2llb.(*dispatchContext).resolveReachableStages.func1
+
+	/root/build-deb/engine/vendor/github.com/moby/buildkit/frontend/dockerfile/dockerfile2llb/convert.go:608
+
+golang.org/x/sync/errgroup.(*Group).Go.func1
+
+	/root/build-deb/engine/vendor/golang.org/x/sync/errgroup/errgroup.go:93
+
+runtime.goexit
+
+	/usr/local/go/src/runtime/asm_amd64.s:1771
+
+
+
+41832 v0.37.1 <host-path> bake --file - --progress rawjson --metadata-file <host-path> --allow fs.read=<repo>\frontend --allow fs.read=<repo>\backend
+
+github.com/docker/buildx/build.BuildWithResultHandler.func2.5.2
+
+	github.com/docker/buildx/build/build.go:824
+
+github.com/docker/buildx/build.BuildWithResultHandler.func2.5
+
+	github.com/docker/buildx/build/build.go:830
+
+golang.org/x/sync/errgroup.(*Group).Go.func1
+
+	golang.org/x/sync@v0.22.0/errgroup/errgroup.go:93
+
+
+
+41832 v0.37.1 <host-path> bake --file - --progress rawjson --metadata-file <host-path> --allow fs.read=<repo>\frontend --allow fs.read=<repo>\backend
+
+github.com/moby/buildkit/client.(*Client).solve.func2
+
+	github.com/moby/buildkit@v0.33.0/client/solve.go:339
+
+golang.org/x/sync/errgroup.(*Group).Go.func1
+
+	golang.org/x/sync@v0.22.0/errgroup/errgroup.go:93

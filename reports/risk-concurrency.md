@@ -1,5 +1,13 @@
 # 高风险三查 · 并发 · CampusClaw
 
+## 2026-11-30 复验
+
+独立 MySQL 中执行 [TestRealObservationTransactions](../backend/internal/audit/observation_integration_test.go) 的并发子用例。20 个 goroutine 复用同一个合成逻辑调用 ID，经过 [ObserveTx](../backend/internal/audit/observation.go) 写真实表。判据为 20 次调用无错误，`skill_observations` 与 `audit_logs` 各留 1 条且审计保留对应终态元数据。退出 0。另跑 [TestRealTeacherOverrideTransactions](../backend/internal/grading/override_integration_test.go)，教师复核和模型同时写入重复 10 轮，保留教师结果，两教师同时提交只允许一个成功。退出 0。 [复跑命令](testing-evidence-index.md#隔离-mysql-复跑) · [真实运行](test-runs/mysql.log)
+
+本轮 Go race 入口运行幂等键用例，通过，真库用例在该次 race 运行中跳过。下文 8 请求及 RabbitMQ 重投结论取自原验收。 [race 原件](test-runs/go-race.log)
+
+## 历史验收
+
 - **用什么手段查：**以A班学生A1身份，对同一作业提交及版本发送8个并发批改请求；任务成功后重新投递原消息，通过数据库及worker日志核验。
 
 - **查了什么：** 并发请求是否重复生成任务、Outbox和批改结果；重复消息是否改变已有评分、评语及执行尝试次数。

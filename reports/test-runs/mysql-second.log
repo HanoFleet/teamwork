@@ -1,0 +1,27 @@
+started=2026-11-30T09:06:48.731811+08:00
+cwd=.
+mysql_image=mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+mysql_network=none; db host ports=none
+MySQL application user ready
+command=docker exec [isolated test env] [fresh mysql] /tmp/audit.test -test.v -test.count=1 -test.run ^TestRealObservationTransactions$
+exit=0
+=== RUN   TestRealObservationTransactions
+=== RUN   TestRealObservationTransactions/rollback-removes-both-fact-and-seven-column-audit
+=== RUN   TestRealObservationTransactions/audit-rejection-cannot-leave-terminal-fact
+=== RUN   TestRealObservationTransactions/concurrent-repeated-terminal-is-one-fact-one-audit
+--- PASS: TestRealObservationTransactions (0.25s)
+    --- PASS: TestRealObservationTransactions/rollback-removes-both-fact-and-seven-column-audit (0.00s)
+    --- PASS: TestRealObservationTransactions/audit-rejection-cannot-leave-terminal-fact (0.00s)
+    --- PASS: TestRealObservationTransactions/concurrent-repeated-terminal-is-one-fact-one-audit (0.05s)
+PASS
+
+
+command=docker exec [isolated test env] [fresh mysql] /tmp/grading.test -test.v -test.count=1 -test.run ^TestRealTeacherOverrideTransactions$
+exit=1
+=== RUN   TestRealTeacherOverrideTransactions
+    override_integration_test.go:35: sql: no rows in result set
+--- FAIL: TestRealTeacherOverrideTransactions (0.03s)
+FAIL
+
+
+cleanup_exit=0

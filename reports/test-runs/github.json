@@ -1,0 +1,573 @@
+{
+  "observed_at": "2026-11-30T09:00:43.066500+08:00",
+  "repo": "HanoFleet/teamwork",
+  "branches/main": {
+    "http_status": 200,
+    "response": {
+      "protected": false,
+      "protection": {
+        "enabled": false,
+        "required_status_checks": {
+          "enforcement_level": "off",
+          "contexts": [],
+          "checks": []
+        }
+      }
+    }
+  },
+  "branches/main/protection": {
+    "http_status": 401,
+    "response": {
+      "message": "Requires authentication"
+    }
+  },
+  "rules/branches/main": {
+    "http_status": 200,
+    "response": []
+  },
+  "actions/runs?branch=main&per_page=12": {
+    "http_status": 200,
+    "response": [
+      {
+        "id": 46208808273,
+        "event": "push",
+        "head_sha": "245de172a88d02cfe8289084240bb575cbeed9af",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/46208808273"
+      },
+      {
+        "id": 45792211961,
+        "event": "push",
+        "head_sha": "fff4586657e9e6904ee1ad668f8910577387b242",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/45792211961"
+      },
+      {
+        "id": 45790842712,
+        "event": "push",
+        "head_sha": "87d70ad57041cedbcb9a8755627a5c0e70149967",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/45790842712"
+      },
+      {
+        "id": 45787664910,
+        "event": "push",
+        "head_sha": "f2b83b1196f93a60061583d85e17b82f5c86c039",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/45787664910"
+      },
+      {
+        "id": 44318367232,
+        "event": "push",
+        "head_sha": "759b6d3a0698d8aee5061a0b3d79f507e7a386dc",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44318367232"
+      },
+      {
+        "id": 44260682697,
+        "event": "push",
+        "head_sha": "2d2900bf34b52d8df21513c6ef2ebc873df9f345",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44260682697"
+      },
+      {
+        "id": 44124323129,
+        "event": "push",
+        "head_sha": "bd42a6149e975c1ed217fb9349621443a3be53d5",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44124323129"
+      },
+      {
+        "id": 44045559781,
+        "event": "push",
+        "head_sha": "70ed3778dafd4f0092c146a3614a5ad76c717581",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44045559781"
+      },
+      {
+        "id": 44044051264,
+        "event": "push",
+        "head_sha": "0dd2b46c708c1cedf004c04cb8498575f32aec5f",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44044051264"
+      },
+      {
+        "id": 42227845465,
+        "event": "push",
+        "head_sha": "53951aad38850a2920f8839599818f7a660f6444",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/42227845465"
+      },
+      {
+        "id": 42213833531,
+        "event": "push",
+        "head_sha": "d0e1834c4abc23e78fe2af2d033505b527028e8d",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/42213833531"
+      },
+      {
+        "id": 42208989428,
+        "event": "push",
+        "head_sha": "ab9f6bc01388a3646057319ce61f94d8eb7ad1dd",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/42208989428"
+      }
+    ]
+  },
+  "actions/runs/46208808273/jobs": {
+    "http_status": 200,
+    "response": [
+      {
+        "name": "check",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/46208808273/job/141177606385",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-go@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned audit tool",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked browser tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run make check",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run make check-security",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop owned gate project",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-go@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "grade",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/46208808273/job/141179245657",
+        "steps": []
+      },
+      {
+        "name": "verify",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/46208808273/job/141179246104",
+        "steps": []
+      },
+      {
+        "name": "delivery-candidate",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/46208808273/job/141179246363",
+        "steps": []
+      }
+    ]
+  },
+  "actions/runs/45792211961/jobs": {
+    "http_status": 200,
+    "response": [
+      {
+        "name": "check",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/45792211961/job/139813798955",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-go@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned audit tool",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked browser tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run make check",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run make check-security",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop owned gate project",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-go@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "grade",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/45792211961/job/139815020777",
+        "steps": []
+      },
+      {
+        "name": "verify",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/45792211961/job/139815021511",
+        "steps": []
+      },
+      {
+        "name": "delivery-candidate",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/45792211961/job/139815022744",
+        "steps": []
+      }
+    ]
+  },
+  "actions/runs/44318367232/jobs": {
+    "http_status": 200,
+    "response": [
+      {
+        "name": "grade",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44318367232/job/134850413300",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sh scripts/grade.sh",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "verify",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44318367232/job/134850413645",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare isolated env",
+            "conclusion": "success"
+          },
+          {
+            "name": "Start Compose",
+            "conclusion": "success"
+          },
+          {
+            "name": "Full verify (three async judgments + security)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install e2e dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Playwright assignments page",
+            "conclusion": "success"
+          },
+          {
+            "name": "Upload E2E artifacts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Cleanup",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "check",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44318367232/job/134850413823",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run make check-security",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run make check",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "actions/runs/44260682697/jobs": {
+    "http_status": 200,
+    "response": [
+      {
+        "name": "check",
+        "conclusion": "failure",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44260682697/job/134652992899",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run make check-security",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run make check",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "verify",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44260682697/job/134652993275",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare isolated env",
+            "conclusion": "success"
+          },
+          {
+            "name": "Start Compose",
+            "conclusion": "success"
+          },
+          {
+            "name": "Full verify (three async judgments + security)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install e2e dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Playwright assignments page",
+            "conclusion": "success"
+          },
+          {
+            "name": "Upload E2E artifacts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Cleanup",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "grade",
+        "conclusion": "success",
+        "html_url": "https://github.com/HanoFleet/teamwork/actions/runs/44260682697/job/134652993298",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run sh scripts/grade.sh",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  }
+}

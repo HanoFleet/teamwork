@@ -167,3 +167,7 @@ finally {
 }
 ```
 
+# 2026-11-30 权限复验
+
+在 `backend/` 运行 `go test -count=1 -v ./internal/httpapi ./internal/retrieval`。本轮实际四包命令包含上述两个包，退出 0。[TestSameClassPeerCannotEnterGradingTransaction](../backend/internal/httpapi/security_validation_test.go) 对同班两名合成学生，使用内嵌请求及数据库替身验证批改和技能调用两个入口均返回同形 404，且无批改事务。[TestPhase32AnonymousNeverReachesDependencies](../backend/internal/httpapi/phase32_auth_test.go) 的 24 个匿名请求均得到 401。学生写配置返回 403，SQL/vector 两种数据边界由 [隔离判据](../backend/internal/retrieval/isolation_contract_test.go) 覆盖。 [认证入口](../backend/internal/httpapi/auth.go) · [批改入口](../backend/internal/httpapi/grading.go) · [运行原件](test-runs/go-targeted.log)
+

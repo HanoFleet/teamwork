@@ -1,0 +1,21 @@
+started=2026-11-30T09:03:47.8123965+08:00 cwd=. command=make check exit=2
+python scripts/phase23/gates.py check
+{"project": "teamwork-b23-36341a91", "port": 55414, "database": "phase23_ec1b7ad9", "subnet": "10.204.29.0/24", "isolated": true}
+Traceback (most recent call last):
+  File "<repo>\scripts\phase23\environment.py", line 68, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<repo>\scripts\phase23\environment.py", line 65, in main
+    (folder/'commands.json').write_text(json.dumps(rows,indent=2),encoding='utf-8');assert p.returncode==0,name+' failed; see log'
+                                                                                           ^^^^^^^^^^^^^^^
+AssertionError: build failed; see log
+Traceback (most recent call last):
+  File "<repo>\scripts\phase23\gates.py", line 46, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<repo>\scripts\phase23\gates.py", line 12, in main
+    subprocess.run([sys.executable,'scripts/phase23/environment.py','up',label],cwd=ROOT,check=True)
+  File "<python>\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['<python>\\python.exe', 'scripts/phase23/environment.py', 'up', 'gate-check-1796000628813016000']' returned non-zero exit status 1.
+mingw32-make: *** [Makefile:15: check] Error 1

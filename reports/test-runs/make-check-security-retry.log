@@ -1,0 +1,6 @@
+started=2026-11-30T09:04:45.1546946+08:00 cwd=. command=make check-security exit=2
+python scripts/phase23/gates.py security
+scanner-unit 0
+case-structure 0
+http-authz 1
+mingw32-make: *** [Makefile:18: check-security] Error 1

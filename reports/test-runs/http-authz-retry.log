@@ -1,0 +1,53 @@
+{"assertions": 0, "passed": false}
+Traceback (most recent call last):
+  File "<python>\Lib\urllib\request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "<python>\Lib\http\client.py", line 1336, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "<python>\Lib\http\client.py", line 1382, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "<python>\Lib\http\client.py", line 1331, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "<python>\Lib\http\client.py", line 1091, in _send_output
+    self.send(msg)
+  File "<python>\Lib\http\client.py", line 1035, in send
+    self.connect()
+  File "<python>\Lib\http\client.py", line 1001, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "<python>\Lib\socket.py", line 850, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<repo>\scripts\phase23\http_cases.py", line 65, in <module>
+    if __name__=='__main__':run_a(sys.argv[1] if len(sys.argv)>1 else 'unit-a-dev')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\scripts\phase23\http_cases.py", line 31, in run_a
+    a=Client().login('student_a1','SEED_STUDENT_A_PASSWORD');b=Client().login('student_b1','SEED_STUDENT_B_PASSWORD');teacher=Client().login('teacher_a','SEED_TEACHER_PASSWORD');anon=Client()
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\scripts\phase23\http_cases.py", line 23, in login
+    code,data,headers,_=self.call('POST','/api/login',dict(username=username,<credential parameter expression omitted>));assert code==200,'login failed'
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\scripts\phase23\http_cases.py", line 18, in call
+    try:r=self.op.open(req,timeout=30)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\urllib\request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\urllib\request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "<python>\Lib\urllib\request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\urllib\request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>

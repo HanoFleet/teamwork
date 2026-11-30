@@ -1,0 +1,60 @@
+{
+  "started": "2026-11-30T09:09:37.891043+08:00",
+  "cwd": ".",
+  "command": "python scripts/secret_scan.py --no-repository --file file=<temporary fixture.env>",
+  "rows": [
+    {
+      "fixture": "red",
+      "exit": 1,
+      "stdout_json": {
+        "status": "FAIL",
+        "exit_code": 1,
+        "scopes": {
+          "file": 1
+        },
+        "commits": 0,
+        "findings": [
+          {
+            "scope": "file",
+            "path": "fixture.env",
+            "line": 1,
+            "rule": "credential-assignment",
+            "key": "SESSION_SECRET",
+            "commit": null,
+            "value_sha256": "ba48c091aff2ee899a22685d1b594da34cef34fce81c283ada259aefbb944c97",
+            "location": ""
+          }
+        ],
+        "accepted_exceptions": [],
+        "errors": [],
+        "not_requested": [
+          "build",
+          "logs",
+          "image"
+        ]
+      },
+      "stderr": ""
+    },
+    {
+      "fixture": "green",
+      "exit": 0,
+      "stdout_json": {
+        "status": "PASS",
+        "exit_code": 0,
+        "scopes": {
+          "file": 1
+        },
+        "commits": 0,
+        "findings": [],
+        "accepted_exceptions": [],
+        "errors": [],
+        "not_requested": [
+          "build",
+          "logs",
+          "image"
+        ]
+      },
+      "stderr": ""
+    }
+  ]
+}

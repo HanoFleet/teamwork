@@ -1,0 +1,22 @@
+started=2026-11-30T09:05:58.754532+08:00
+cwd=.
+mysql_image=mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+mysql_network=none; db host ports=none
+MySQL application user ready
+command=docker exec [isolated test env] [fresh mysql] /tmp/audit.test -test.v -test.count=1 -test.run ^TestRealObservationTransactions$
+exit=1
+=== RUN   TestRealObservationTransactions
+    observation_integration_test.go:24: configuration missing required env: API_ADDR
+--- FAIL: TestRealObservationTransactions (0.00s)
+FAIL
+
+
+command=docker exec [isolated test env] [fresh mysql] /tmp/grading.test -test.v -test.count=1 -test.run ^TestRealTeacherOverrideTransactions$
+exit=1
+=== RUN   TestRealTeacherOverrideTransactions
+    override_integration_test.go:22: configuration missing required env: API_ADDR
+--- FAIL: TestRealTeacherOverrideTransactions (0.00s)
+FAIL
+
+
+cleanup_exit=0

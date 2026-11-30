@@ -1,0 +1,30 @@
+started=2026-11-30T09:00:43.4285812+08:00 cwd=. command=python -m unittest discover -s tests/security -v exit=0
+test_findings_block_before_audit (test_asset_gate.AssetGateTests.test_findings_block_before_audit) ... ok
+test_full_gate_cannot_claim_assets_are_dynamic_pass (test_asset_gate.AssetGateTests.test_full_gate_cannot_claim_assets_are_dynamic_pass) ...
+ok
+test_manifest_mandatory (test_asset_gate.AssetGateTests.test_manifest_mandatory) ... ok
+test_missing_go_tool_never_uses_snapshot (test_asset_gate.AssetGateTests.test_missing_go_tool_never_uses_snapshot) ... ok
+test_npm_no_metadata_is_error_even_exit_zero (test_asset_gate.AssetGateTests.test_npm_no_metadata_is_error_even_exit_zero) ... ok
+test_scanner_tool_failure_blocks (test_asset_gate.AssetGateTests.test_scanner_tool_failure_blocks) ... ok
+test_binary_nul_delimited_literal (test_secret_scan.SecretScanTests.test_binary_nul_delimited_literal) ... ok
+test_build_and_logs_scanned_separately (test_secret_scan.SecretScanTests.test_build_and_logs_scanned_separately) ... ok
+test_changed_and_staged_plus_lines (test_secret_scan.SecretScanTests.test_changed_and_staged_plus_lines) ... ok
+test_clean_and_explicit_placeholders (test_secret_scan.SecretScanTests.test_clean_and_explicit_placeholders) ... ok
+test_current_credential_and_redaction (test_secret_scan.SecretScanTests.test_current_credential_and_redaction) ... ok
+test_deleted_history_and_root_commit (test_secret_scan.SecretScanTests.test_deleted_history_and_root_commit) ... ok
+test_empty_env_does_not_consume_next_line (test_secret_scan.SecretScanTests.test_empty_env_does_not_consume_next_line) ... ok
+test_exact_reviewed_exception_and_expiry (test_secret_scan.SecretScanTests.test_exact_reviewed_exception_and_expiry) ... ok
+test_gateway_names_case_and_formats (test_secret_scan.SecretScanTests.test_gateway_names_case_and_formats) ... ok
+test_git_command_failure_is_exit_two (test_secret_scan.SecretScanTests.test_git_command_failure_is_exit_two) ... ok
+test_go_short_assignment_and_mysql_cli_credential (test_secret_scan.SecretScanTests.test_go_short_assignment_and_mysql_cli_credential) ... ok
+test_image_deleted_file_earlier_layer (test_secret_scan.SecretScanTests.test_image_deleted_file_earlier_layer) ... ok
+test_malformed_image_and_manifest (test_secret_scan.SecretScanTests.test_malformed_image_and_manifest) ... ok
+test_missing_required_asset (test_secret_scan.SecretScanTests.test_missing_required_asset) ... ok
+test_read_failure_not_zero_findings_pass (test_secret_scan.SecretScanTests.test_read_failure_not_zero_findings_pass) ... ok
+test_real_missing_history_blob (test_secret_scan.SecretScanTests.test_real_missing_history_blob) ... ok
+test_rule_loading_failure (test_secret_scan.SecretScanTests.test_rule_loading_failure) ... ok
+test_shallow_history_rejected (test_secret_scan.SecretScanTests.test_shallow_history_rejected) ... ok
+test_source_embedded_env_literal_not_ignored (test_secret_scan.SecretScanTests.test_source_embedded_env_literal_not_ignored) ... ok
+----------------------------------------------------------------------
+Ran 25 tests in 19.574s
+OK
