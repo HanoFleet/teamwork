@@ -1,6 +1,6 @@
 # 第 11 课项目报告 · CampusClaw
 
-交付草稿，待目标版本门禁与远端保护准入。仓库地址 [HanoFleet/teamwork](https://github.com/HanoFleet/teamwork)。录屏下载地址待正式录制并校验分享权限后填写。
+送审稿。仓库地址 [HanoFleet/teamwork](https://github.com/HanoFleet/teamwork)。演示录屏下载地址待录制、上传并核验。
 
 李斯坦负责规约、规范和入口，参考 `0dd2b46` 与 `openspec/`。韩雅慧负责异步批改和安全实现，参考 `f575066` 与 `backend/`。禹霖负责验收及复评，依据 README 角色表、`docs/verification.md` 及 `reports/review-01.md`。 [角色记录](README.md) · [验收原件](docs/verification.md)
 
@@ -18,12 +18,12 @@ CampusClaw 帮助课程教师处理班内材料答疑与作业批改，学生提
 
 ## 4 高风险三查
 
-并发复用实际 MySQL 持锁场景，核实重复提交形成一个任务。事务复用出箱失败及恢复观察，核实任务与出箱一同回滚。权限复用同班合法操作与跨班、同班他人拒绝，核实拒绝后记录不变。 [并发](reports/risk-concurrency.md) · [事务](reports/risk-transaction.md) · [权限](reports/risk-authz.md) · [实际命令与结果](reports/lesson11/acceptance/README.md)
+11 月 30 日定向复验以 `245de17` 为业务源码基准。并发检查用真实 MySQL 验证同一逻辑调用的 20 次并发写入只留一条终态和一条审计。事务检查验证终态与审计、教师改分与审计遇失败时一起回滚。权限用例确认两个批改入口对同班他人与不存在资源返回同形 404，且未进入批改事务。历史提交与出箱测试按原判据保留。 [并发](reports/risk-concurrency.md) · [事务](reports/risk-transaction.md) · [权限](reports/risk-authz.md) · [复跑命令及日志](reports/testing-evidence-index.md)
 
 ## 5 门禁与演示
 
-仓库根依次运行 `make check` 和 `make check-security`。第七批本地两项均退出 0，正式候选的远端运行和 main 保护待补。录屏在同一冻结版本运行两条命令，再展示登录、作业提交与异步结果、班内材料检索及教师入口。 [历史红绿](reports/gate-red-green.md) · [本轮准入](reports/lesson11/acceptance/README.md) · [汇报与录屏脚本](reports/lesson11/presentation.md)
+仓库根运行 `make check` 和 `make check-security`。主干 `245de17` 与证据分支 `b87ca33` 的 GitHub Actions 均在安全门禁失败，后续验收和镜像构建跳过。定向扫描器复验有红 1、绿 0 的原件。正式候选需重跑双门禁并核验主干保护。录屏展示同一提交的两条命令及退出码，再走登录、提交 202、轮询到成功及跨班 404。 [主干 CI](https://github.com/HanoFleet/teamwork/actions/runs/46208808273) · [分支 CI](https://github.com/HanoFleet/teamwork/actions/runs/46333432674) · [本轮红绿](reports/test-runs/scanner-red-green.json) · [录屏分镜](deliverables/demo-video-plan.md)
 
 ## 6 复盘
 
-批改状态查询在并发升高时频繁重建 MySQL 连接。独立候选把空闲池上限从 5 调至 10，20 并发同参窗口吞吐由 429.63 升至 625.58 请求/秒，P95 从 99.87 ms 降到 67.06 ms。返工成本体现在定位连接初始化、重跑同参窗口与真实连接复用回归。历史净人工工时缺少记录。 [版本、参数和原始窗口](reports/lesson11/performance/README.md) · [连接池复验](reports/lesson11/acceptance/mysql-pool.log)
+批改状态查询在并发升高时频繁重建 MySQL 连接。独立候选把空闲池上限从 5 调至 10，20 并发同参窗口吞吐由 429.63 升至 625.58 请求/秒，P95 从 99.87 ms 降到 67.06 ms。返工成本体现在定位连接初始化、重跑同参窗口与真实连接复用回归。历史净人工工时缺少记录。 [三路压测、版本和原始窗口](reports/bench.md) · [连接池复验](reports/lesson11/acceptance/mysql-pool.log)
