@@ -1,6 +1,6 @@
 # 第 11 课项目报告 · CampusClaw
 
-送审稿。仓库地址 [HanoFleet/teamwork](https://github.com/HanoFleet/teamwork)。演示录屏下载地址待录制、上传并核验。
+送审稿；门禁已绿。仓库地址 [HanoFleet/teamwork](https://github.com/HanoFleet/teamwork)。演示录屏下载地址待录制、上传并核验。
 
 李斯坦负责规约、规范和入口，参考 `0dd2b46` 与 `openspec/`。韩雅慧负责异步批改和安全实现，参考 `f575066` 与 `backend/`。禹霖负责验收及复评，依据 README 角色表、`docs/verification.md` 及 `reports/review-01.md`。 [角色记录](README.md) · [验收原件](docs/verification.md)
 
@@ -22,7 +22,7 @@ CampusClaw 帮助课程教师处理班内材料答疑与作业批改，学生提
 
 ## 5 门禁与演示
 
-仓库根运行 `make check` 和 `make check-security`。主干 `245de17` 与证据分支 `b87ca33` 的 GitHub Actions 均在安全门禁失败，后续验收和镜像构建跳过。定向扫描器复验有红 1、绿 0 的原件。正式候选需重跑双门禁并核验主干保护。录屏展示同一提交的两条命令及退出码，再走登录、提交 202、轮询到成功及跨班 404。 [主干 CI](https://github.com/HanoFleet/teamwork/actions/runs/46208808273) · [分支 CI](https://github.com/HanoFleet/teamwork/actions/runs/46333432674) · [本轮红绿](reports/test-runs/scanner-red-green.json) · [录屏分镜](deliverables/demo-video-plan.md)
+仓库根运行 `make check` 和 `make check-security`；本地两项均退出 0。修复提交 `843d7d3` 的 GitHub Actions run [46622667855](https://github.com/HanoFleet/teamwork/actions/runs/46622667855) 中 `check`、`grade`、`verify`、`delivery-candidate` 四个 job 全部成功，包含安全门禁、隔离验收、Playwright 与候选镜像扫描。此前 `245de17`/`b87ca33` 在安全门禁失败，根因是固定基础镜像公开占位字符串误报，以及应用层 mtime 导致层摘要每次构建漂移；现已把镜像层身份归一为未压缩 diffID 并登记精确例外，未放宽规则。main 分支保护仍待仓库所有者开启，3 分钟录屏仍待录制。录屏展示同一提交的两条命令及退出码，再走登录、提交 202、轮询到成功及跨班 404。 [本次 CI](https://github.com/HanoFleet/teamwork/actions/runs/46622667855) · [历史主干 CI](https://github.com/HanoFleet/teamwork/actions/runs/46208808273) · [本轮红绿](reports/test-runs/scanner-red-green.json) · [录屏分镜](deliverables/demo-video-plan.md)
 
 ## 6 复盘
 
