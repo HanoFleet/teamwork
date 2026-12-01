@@ -122,3 +122,9 @@ R042的跨组完整条件继续保留：七类规范检查、至少3份四字段
 AMQP 依赖的公开脱敏字面量在重新构建后的 API 与 Worker 二进制中各命中两次。旧镜像及其原例外快照随历史证据保留。现行文件仅将这两个已验证旧路径替换为新镜像层内的精确路径，作用域与规则一致，到期日仍为 2026-12-23。替代检查逐字节核对固定依赖源字面量、旧新成员哈希及原扫描指纹。其他镜像层仍按原扫描规则阻断。 [复核原件](../../../reports/remediation-batch03/local-batch-06-20261128/application-proof.json)
 
 The user authorized local implementation and three independent automated verification contexts. D01 preserves runtime keyword degradation and DB 503. D03 values are test and probe settings. D04/D06/D08 remote inputs and release freeze remain pending. D09 original exceptions stay unchanged. Local OCI exports and CI configuration are A evidence only.
+
+### x64 镜像精确例外复验
+
+在本机用同一固定基础镜像摘要构建 `linux/amd64` 制品。Web 原样扫描无未处置命中。API 的 `server` 与 `worker` 各出现两条已有脱敏字面量误报。对应两条例外由用户批准，仅匹配实际镜像层路径、规则和值指纹，沿用 2026-12-23 到期日。其他路径、值和架构继续按原规则扫描。
+
+成员 SHA-256：`server` 为 `1b4d2b5838fada1d91a3045ad96910212986a9df7ba1a1ba9694c993817112a8`，`worker` 为 `ccb423429939b70a2ac73a8a18ac9a6b8916da441467e295b60acc68f53bcff7`。核验包括原制品灰度复扫以及合成密钥仍退出非零。此证据来自本地 x64 构建，GitHub Actions 结果以实际运行记录为准。
