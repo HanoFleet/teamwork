@@ -123,8 +123,8 @@ AMQP 依赖的公开脱敏字面量在重新构建后的 API 与 Worker 二进�
 
 The user authorized local implementation and three independent automated verification contexts. D01 preserves runtime keyword degradation and DB 503. D03 values are test and probe settings. D04/D06/D08 remote inputs and release freeze remain pending. D09 original exceptions stay unchanged. Local OCI exports and CI configuration are A evidence only.
 
-### x64 镜像精确例外复验
+### 镜像层可复现与精确例外
 
-在本机用同一固定基础镜像摘要构建 `linux/amd64` 制品。Web 原样扫描无未处置命中。API 的 `server` 与 `worker` 各出现两条已有脱敏字面量误报。对应两条例外由用户批准，仅匹配实际镜像层路径、规则和值指纹，沿用 2026-12-23 到期日。其他路径、值和架构继续按原规则扫描。
+本机 x64 与 CI x64 的 API/Worker 二进制内容一致：`server` 为 `1b4d2b5838fada1d91a3045ad96910212986a9df7ba1a1ba9694c993817112a8`，`worker` 为 `ccb423429939b70a2ac73a8a18ac9a6b8916da441467e295b60acc68f53bcff7`。此前 Dockerfile 直接复制 `go build` 输出，文件 mtime 随构建时间变化，镜像层摘要每次构建都不同，按层路径登记的例外无法跨构建匹配。现于 `backend/Dockerfile` 构建阶段将 `/out/server` 与 `/out/worker` 的 mtime 归零；连续两次 `--no-cache` 构建的未压缩层 diffID 一致：x64 为 `277c1fbe1dc3b03b0c3b2fe1fa37e0915c3ff86f95d7bdd57c205fd823c5718a` 和 `ff53f63430ee1be9501cc2da4a507863e1439885da4b5482bcb7e9453eb36cb5`，arm64 为 `1851b663fe17b7cd03e5fe7f675463b64b76177c57719d153122667977e87abc` 和 `9821fca32460581d48112b039d45e1105ef70d80efeb55bdbddc0e30c5ac8b4c`。扫描器按 `docker save` 的压缩 blob 路径登记，实际路径为 x64 `846482a5f39acaca04428a089781b058921d2f84fcec51dbaa41dcb8b146ba65:server`、`38248c930f1dd0544a58b8d96b6ae019c735dbe295d59ed6a2d2e4d1596cb2f8:worker`，arm64 `2c6cb43b940ae4b10a1e58d6a6f31cbf70ac98e15e85e6765dd5ba77442f1ec8:server`、`3a4aabc04e43287f4594fb5bcfbcb9af528c6e8bc490d18c06d47380895f6a6a:worker`。`ca-certificates` 层仍可能随 apk 生成时间变化，但该层不含本规则命中。
 
-成员 SHA-256：`server` 为 `1b4d2b5838fada1d91a3045ad96910212986a9df7ba1a1ba9694c993817112a8`，`worker` 为 `ccb423429939b70a2ac73a8a18ac9a6b8916da441467e295b60acc68f53bcff7`。核验包括原制品灰度复扫以及合成密钥仍退出非零。此证据来自本地 x64 构建，GitHub Actions 结果以实际运行记录为准。
+固定基础镜像的 OpenSSL 示例配置、njs/libcurl/nginx 模块中的公开占位字符串，以及 CI x64 Web 基础层的同类命中，均按实际 `blobs/sha256/<digest>:<member>` 路径、规则和值 SHA-256 逐条登记；应用二进制只登记上述四个稳定成员路径。其他路径、值或架构仍按原规则阻断，合成密钥自测仍退出非零。此证据来自本地 x64/arm64 构建，GitHub Actions 结果以实际运行记录为准。
