@@ -1,5 +1,5 @@
 """R013/R029/R033 scanner assertions; exclusively temporary fictional data."""
-import contextlib,datetime,hashlib,importlib.util,io,json,secrets,subprocess,sys,tarfile,tempfile,unittest
+import contextlib,datetime,gzip,hashlib,importlib.util,io,json,secrets,subprocess,sys,tarfile,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
@@ -71,8 +71,10 @@ class SecretScanTests(unittest.TestCase):
             with tarfile.open(fileobj=output,mode='w') as tf:
                 for name,data in files.items():info=tarfile.TarInfo(name);info.size=len(data);tf.addfile(info,io.BytesIO(data))
             return output.getvalue()
-        layer=tar_bytes({'old.env':('SESSION_SECRET='+self.fake).encode()});deletion=tar_bytes({'.wh.old.env':b''});manifest=json.dumps([{'Config':'config.json','Layers':['a.tar','b.tar']}]).encode();image=self.root/'image.tar';image.write_bytes(tar_bytes({'manifest.json':manifest,'config.json':b'{}','a.tar':layer,'b.tar':deletion}))
-        code,r,out=self.cli('--no-repository','--image-tar',str(image));self.assertEqual(code,1);self.assertTrue(any('a.tar:old.env'==x['path'] for x in r['findings']));self.assertNotIn(self.fake,out)
+        layer=tar_bytes({'old.env':('SESSION_SECRET='+self.fake).encode()});expected='blobs/sha256/'+hashlib.sha256(layer).hexdigest()+':old.env'
+        for index,stored in enumerate((layer,gzip.compress(layer))):
+            deletion=tar_bytes({'.wh.old.env':b''});manifest=json.dumps([{'Config':'config.json','Layers':['a.tar','b.tar']}]).encode();image=self.root/f'image-{index}.tar';image.write_bytes(tar_bytes({'manifest.json':manifest,'config.json':b'{}','a.tar':stored,'b.tar':deletion}))
+            code,r,out=self.cli('--no-repository','--image-tar',str(image));self.assertEqual(code,1);self.assertTrue(any(expected==x['path'] for x in r['findings']));self.assertNotIn(self.fake,out)
     def test_malformed_image_and_manifest(self):
         p=self.root/'invalid.tar';p.write_bytes(b'invalid');code,_,_=self.cli('--no-repository','--image-tar',str(p));self.assertEqual(code,2)
         p=self.root/'manifest.json';p.write_text('{"version":1}');code,_,_=self.cli('--manifest',str(p));self.assertEqual(code,2)

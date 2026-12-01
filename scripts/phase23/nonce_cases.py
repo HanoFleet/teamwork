@@ -38,6 +38,7 @@ def main(label):
         value=issue(c);digest=hashlib.sha256(value.encode()).hexdigest();check('DB lifetime exactly60',mysql(f"SELECT TIMESTAMPDIFF(SECOND,created_at,expires_at) FROM csrf_nonces WHERE nonce_hash='{digest}';")=='60')
         mysql(f"UPDATE csrf_nonces SET expires_at=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 SECOND) WHERE nonce_hash='{digest}';");no_change('expired nonce rejected',c,value)
         value=issue(c);before=snap();code,_,_,_=patch(c,value,payload=dict(name=''));check('invalid body does not consume',code==400 and snap()==before,status=code)
+        value=issue(c)  # fresh TTL: the preceding checks can exceed 60s on a loaded runner
         # Force actual write failure after consumption; rollback must restore it.
         mysql("CREATE TRIGGER phase23_reject_update BEFORE UPDATE ON skills FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='phase23 rollback control';",root=True)
         try:

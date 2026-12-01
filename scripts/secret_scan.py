@@ -3,7 +3,7 @@
 Exit 0 requested scopes clean; 1 findings; 2 incomplete or failed scan.
 """
 from __future__ import annotations
-import argparse,ast,datetime,hashlib,io,json,os,re,subprocess,sys,tarfile,textwrap,tokenize
+import argparse,ast,datetime,gzip,hashlib,io,json,os,re,subprocess,sys,tarfile,textwrap,tokenize
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 class ScanError(Exception): pass
@@ -204,12 +204,18 @@ class Scanner:
                 for layer in layers:
                     f=archive.extractfile(layer)
                     if f is None:raise ScanError('image_layer_missing')
-                    with tarfile.open(fileobj=f,mode='r|*') as contents:
+                    blob=f.read()
+                    # Normalize layer identity to the uncompressed diffID. Docker
+                    # save names layers by compressed digest on some engines and
+                    # by diffID on others; scanning must not depend on that.
+                    raw=gzip.decompress(blob) if blob[:2]==b'\x1f\x8b' else blob
+                    diff_id=hashlib.sha256(raw).hexdigest()
+                    with tarfile.open(fileobj=io.BytesIO(raw),mode='r:*') as contents:
                         for member in contents:
                             if member.isfile():
                                 data=contents.extractfile(member)
                                 if data is None:raise ScanError('image_member_unreadable')
-                                self.text(data.read(),'image',layer+':'+member.name)
+                                self.text(data.read(),'image','blobs/sha256/'+diff_id+':'+member.name)
         except (OSError,tarfile.TarError,KeyError,ValueError,TypeError):raise ScanError('image_archive_unreadable') from None
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--rules',type=Path,default=Path(__file__).with_name('secret_scan_rules.json'));p.add_argument('--exceptions',type=Path,default=Path(__file__).with_name('secret_scan_exceptions.json'));p.add_argument('--manifest',type=Path);p.add_argument('--file',action='append',default=[]);p.add_argument('--image-tar',action='append',default=[]);p.add_argument('--no-repository',action='store_true');a=p.parse_args(argv);scanner=None
