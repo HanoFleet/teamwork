@@ -1,0 +1,67 @@
+started=2026-11-30T22:17:22.800678+08:00
+cwd=.
+mysql_image=mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+mysql_network=none; db host ports=none
+MySQL application user ready
+db.Migrate and db.Seed complete
+command=docker exec [isolated test env] [fresh mysql] /tmp/audit.test -test.v -test.count=1 -test.run ^TestRealObservationTransactions$
+exit=0
+=== RUN   TestRealObservationTransactions
+=== RUN   TestRealObservationTransactions/rollback-removes-both-fact-and-seven-column-audit
+=== RUN   TestRealObservationTransactions/audit-rejection-cannot-leave-terminal-fact
+=== RUN   TestRealObservationTransactions/concurrent-repeated-terminal-is-one-fact-one-audit
+--- PASS: TestRealObservationTransactions (0.21s)
+    --- PASS: TestRealObservationTransactions/rollback-removes-both-fact-and-seven-column-audit (0.01s)
+    --- PASS: TestRealObservationTransactions/audit-rejection-cannot-leave-terminal-fact (0.01s)
+    --- PASS: TestRealObservationTransactions/concurrent-repeated-terminal-is-one-fact-one-audit (0.11s)
+PASS
+
+
+command=docker exec [isolated test env] [fresh mysql] /tmp/grading.test -test.v -test.count=1 -test.run ^TestRealTeacherOverrideTransactions$
+exit=0
+=== RUN   TestRealTeacherOverrideTransactions
+=== RUN   TestRealTeacherOverrideTransactions/teacher-first-null-task-and-CAS
+=== RUN   TestRealTeacherOverrideTransactions/teacher-first
+=== RUN   TestRealTeacherOverrideTransactions/model-first
+=== RUN   TestRealTeacherOverrideTransactions/concurrent
+=== RUN   TestRealTeacherOverrideTransactions/two-teachers-exactly-one-wins
+=== RUN   TestRealTeacherOverrideTransactions/model-failure-preserves-teacher
+=== RUN   TestRealTeacherOverrideTransactions/audit-failure-rolls-back-everything
+--- PASS: TestRealTeacherOverrideTransactions (1.12s)
+    --- PASS: TestRealTeacherOverrideTransactions/teacher-first-null-task-and-CAS (0.01s)
+    --- PASS: TestRealTeacherOverrideTransactions/teacher-first (0.33s)
+    --- PASS: TestRealTeacherOverrideTransactions/model-first (0.34s)
+    --- PASS: TestRealTeacherOverrideTransactions/concurrent (0.22s)
+    --- PASS: TestRealTeacherOverrideTransactions/two-teachers-exactly-one-wins (0.12s)
+    --- PASS: TestRealTeacherOverrideTransactions/model-failure-preserves-teacher (0.03s)
+    --- PASS: TestRealTeacherOverrideTransactions/audit-failure-rolls-back-everything (0.01s)
+PASS
+
+
+command=mysql EXPLAIN and EXPLAIN ANALYZE (GetTaskByID and GetResult)
+SELECT COUNT(*) AS task_fixture_rows FROM grade_tasks; SELECT COUNT(*) AS result_fixture_rows FROM grade_results; SET @task = (SELECT task_id FROM grade_tasks LIMIT 1); SET @sub = (SELECT submission_id FROM grade_results LIMIT 1); SET @v = (SELECT version FROM grade_results WHERE submission_id=@sub LIMIT 1); EXPLAIN SELECT id, task_id, submission_id, submission_version, class_id, student_id,
+	status, attempts, max_attempts, idempotency_key, COALESCE(error,''), next_run_at, started_at, finished_at, created_at, updated_at
+	FROM grade_tasks WHERE task_id=@task; EXPLAIN ANALYZE SELECT id, task_id, submission_id, submission_version, class_id, student_id,
+	status, attempts, max_attempts, idempotency_key, COALESCE(error,''), next_run_at, started_at, finished_at, created_at, updated_at
+	FROM grade_tasks WHERE task_id=@task; EXPLAIN SELECT submission_id, version, score, feedback, COALESCE(task_id,''), graded_at, score_source, revision
+		FROM grade_results WHERE submission_id=@sub AND version=@v; EXPLAIN ANALYZE SELECT submission_id, version, score, feedback, COALESCE(task_id,''), graded_at, score_source, revision
+		FROM grade_results WHERE submission_id=@sub AND version=@v;
+task_fixture_rows
+31
+result_fixture_rows
+42
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	grade_tasks	NULL	const	uq_grade_tasks_task_id	uq_grade_tasks_task_id	104	const	1	100.00	NULL
+EXPLAIN
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=200e-6..300e-6 rows=1 loops=1)\n
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	grade_results	NULL	const	uq_grade_results_submission_version,idx_grade_results_submission	uq_grade_results_submission_version	12	const,const	1	100.00	NULL
+EXPLAIN
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n
+
+
+plan_exit=0
+runner_error=AssertionError: [['1', 'SIMPLE', 'grade_tasks', 'NULL', 'const', 'uq_grade_tasks_task_id', 'uq_grade_tasks_task_id', '104', 'const', '1', '100.00', 'NULL'], ['1', 'SIMPLE', 'grade_results', 'NULL', 'const', 'uq_grade_results_submission_version,idx_grade_results_submission', 'uq_grade_results_submission_version', '12', 'const,const', '1', '100.00', 'NULL']]
+cleanup_exit=0
+
+Post-run check: PASS. Checked type, key and rows by column names. The runner assertion above used the wrong column offsets because EXPLAIN included partitions.

@@ -1,0 +1,3 @@
+{"stage": "npm-audit", "target": "frontend", "exit_code": 0, "counts": {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}}
+{"stage": "npm-audit", "target": "frontend/e2e", "exit_code": 0, "counts": {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}}
+No vulnerabilities found.

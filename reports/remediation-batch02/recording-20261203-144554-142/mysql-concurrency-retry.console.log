@@ -1,0 +1,9 @@
+=== RUN   TestRealObservationTransactions
+=== RUN   TestRealObservationTransactions/rollback-removes-both-fact-and-seven-column-audit
+=== RUN   TestRealObservationTransactions/audit-rejection-cannot-leave-terminal-fact
+=== RUN   TestRealObservationTransactions/concurrent-repeated-terminal-is-one-fact-one-audit
+--- PASS: TestRealObservationTransactions (0.97s)
+    --- PASS: TestRealObservationTransactions/rollback-removes-both-fact-and-seven-column-audit (0.02s)
+    --- PASS: TestRealObservationTransactions/audit-rejection-cannot-leave-terminal-fact (0.01s)
+    --- PASS: TestRealObservationTransactions/concurrent-repeated-terminal-is-one-fact-one-audit (0.46s)
+PASS

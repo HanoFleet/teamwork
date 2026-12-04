@@ -1,0 +1,22 @@
+python scripts/phase23/gates.py check
+{"project": "teamwork-b23-7d2c9377", "port": 59785, "database": "phase23_8af18bbf", "subnet": "10.204.36.0/24", "isolated": true}
+PASS dedicated services and database ready
+scanner-unit 0
+case-structure 0
+http-authz 0
+spec_check 0
+standards_check 0
+layer_check 0
+security_static 0
+repository-secrets 0
+strict 0
+go-format 0
+latency-contract 0
+layer-mutation 0
+go-unit 0
+go-vet 0
+frontend-build 0
+full-api-async 0
+nonce 0
+browser 0
+{"gate": "check", "exit_code": 0, "evidence": "reports/remediation-batch02/recording-20261203-144554-142/gate-check-1796280546893708100"}

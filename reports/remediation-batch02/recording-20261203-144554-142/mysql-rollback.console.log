@@ -1,0 +1,17 @@
+=== RUN   TestRealTeacherOverrideTransactions
+=== RUN   TestRealTeacherOverrideTransactions/teacher-first-null-task-and-CAS
+=== RUN   TestRealTeacherOverrideTransactions/teacher-first
+=== RUN   TestRealTeacherOverrideTransactions/model-first
+=== RUN   TestRealTeacherOverrideTransactions/concurrent
+=== RUN   TestRealTeacherOverrideTransactions/two-teachers-exactly-one-wins
+=== RUN   TestRealTeacherOverrideTransactions/model-failure-preserves-teacher
+=== RUN   TestRealTeacherOverrideTransactions/audit-failure-rolls-back-everything
+--- PASS: TestRealTeacherOverrideTransactions (6.31s)
+    --- PASS: TestRealTeacherOverrideTransactions/teacher-first-null-task-and-CAS (0.09s)
+    --- PASS: TestRealTeacherOverrideTransactions/teacher-first (1.76s)
+    --- PASS: TestRealTeacherOverrideTransactions/model-first (1.28s)
+    --- PASS: TestRealTeacherOverrideTransactions/concurrent (1.64s)
+    --- PASS: TestRealTeacherOverrideTransactions/two-teachers-exactly-one-wins (1.11s)
+    --- PASS: TestRealTeacherOverrideTransactions/model-failure-preserves-teacher (0.12s)
+    --- PASS: TestRealTeacherOverrideTransactions/audit-failure-rolls-back-everything (0.05s)
+PASS

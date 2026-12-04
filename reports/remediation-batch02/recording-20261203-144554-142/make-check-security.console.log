@@ -1,0 +1,8 @@
+python scripts/phase23/gates.py security
+scanner-unit 0
+case-structure 0
+http-authz 0
+nonce 0
+browser 0
+assets-audit 0
+{"gate": "security", "exit_code": 0, "evidence": "reports/remediation-batch02/recording-20261203-144554-142/gate-security-1796281593544830000"}

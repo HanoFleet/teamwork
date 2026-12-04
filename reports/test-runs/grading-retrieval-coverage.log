@@ -1,0 +1,45 @@
+﻿started=2026-11-30T22:15:46.2500187+08:00 cwd=backend command=go test -count=1 -cover -v ./internal/grading ./internal/retrieval exit=0
+=== RUN   TestIdempotencyKey
+--- PASS: TestIdempotencyKey (0.00s)
+=== RUN   TestRealTeacherOverrideTransactions
+    override_integration_test.go:18: requires owned Phase3.2 MySQL
+--- SKIP: TestRealTeacherOverrideTransactions (0.00s)
+=== RUN   TestScoreLocalRange
+--- PASS: TestScoreLocalRange (0.00s)
+=== RUN   TestClassifySentinels
+--- PASS: TestClassifySentinels (0.00s)
+=== RUN   TestStateMachineHappyPath
+--- PASS: TestStateMachineHappyPath (0.00s)
+=== RUN   TestStateMachineTransientThenDead
+--- PASS: TestStateMachineTransientThenDead (0.00s)
+=== RUN   TestStateMachinePermanentFailed
+--- PASS: TestStateMachinePermanentFailed (0.00s)
+=== RUN   TestIllegalTransfers
+--- PASS: TestIllegalTransfers (0.00s)
+=== RUN   TestRetrySeconds
+--- PASS: TestRetrySeconds (0.00s)
+=== RUN   TestRealObservationStaleAttempts
+    terminal_observation_integration_test.go:19: requires owned Phase3.3 synthetic MySQL
+--- SKIP: TestRealObservationStaleAttempts (0.00s)
+PASS
+coverage: 10.7% of statements
+ok  	campusclaw/internal/grading	0.314s	coverage: 10.7% of statements
+=== RUN   TestRealEmbeddingFailureAndRecovery
+    embedding_failure_integration_test.go:25: requires owned MySQL and Qdrant
+--- SKIP: TestRealEmbeddingFailureAndRecovery (0.00s)
+=== RUN   TestIsolationContractSQLAndVector
+=== RUN   TestIsolationContractSQLAndVector/system_history_discarded_before_chat
+=== RUN   TestIsolationContractSQLAndVector/paraphrase_vector_search_ranks_SQL_excerpts_without_vector_components
+--- PASS: TestIsolationContractSQLAndVector (0.02s)
+    --- PASS: TestIsolationContractSQLAndVector/system_history_discarded_before_chat (0.00s)
+    --- PASS: TestIsolationContractSQLAndVector/paraphrase_vector_search_ranks_SQL_excerpts_without_vector_components (0.00s)
+=== RUN   TestLocalSearchComponentTiming
+    performance_probe_test.go:32: requires the isolated performance fixture
+--- SKIP: TestLocalSearchComponentTiming (0.00s)
+=== RUN   TestRRFPrefersOverlap
+--- PASS: TestRRFPrefersOverlap (0.00s)
+=== RUN   TestRRFMissingListAddsNothing
+--- PASS: TestRRFMissingListAddsNothing (0.00s)
+PASS
+coverage: 55.6% of statements
+ok  	campusclaw/internal/retrieval	0.359s	coverage: 55.6% of statements
