@@ -12,7 +12,9 @@ test("刷新按服务端会话显示上传入口，材料请求 401 后清除页
   });
   await page.route("**/api/me", route => {
     meReads++;
-    return route.fulfill({ json: { username: "fixture", role, class_name: "A" } });
+    return expired
+      ? route.fulfill({ status: 401, json: { error: "unauthorized" } })
+      : route.fulfill({ json: { username: "fixture", role, class_name: "A" } });
   });
   await page.route("**/api/materials**", route => expired
     ? route.fulfill({ status: 401, json: { error: "unauthorized" } })

@@ -21,6 +21,8 @@ export default defineConfig({
   outputDir: process.env.PHASE23_E2E_OUTPUT || "test-results",
   testDir: ".",
   testMatch: "*.spec.ts",
+  // 登录会删除同一账号的其它会话，真实后端用例共用 student_a1，并行会互相踢下线。
+  workers: 1,
   timeout: 90_000,
   expect: { timeout: 15_000 },
   use: {
