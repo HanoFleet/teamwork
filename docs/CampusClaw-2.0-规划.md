@@ -209,7 +209,7 @@
 
 ### 3.1 总体架构
 
-链路不变：浏览器 → Nginx → Go → MySQL / Qdrant，模型网关可选。Compose 仍然是 web、api、db、qdrant 四个服务。api 镜像多装一个 `poppler-utils`，用来抽取 PDF 文字。
+链路不变：浏览器 → Nginx → Go → MySQL / Qdrant，模型网关可选。课程第 8 课已把 Compose 扩展为 web、api、db、qdrant、rabbitmq、worker 六个服务；2.0 继续沿用，不把异步批改退回同步。api 镜像多装一个 `poppler-utils`，用来抽取 PDF 文字。
 
 ```mermaid
 flowchart LR
@@ -370,7 +370,7 @@ CSV 单次最多 200 行。初始口令由服务端随机生成，bcrypt 哈希�
 | `POST /api/skills/summary`、`POST /api/skills/explain`、`POST /api/skills/quiz` | 总结要点、概念讲解、生成练习 |
 | `GET /api/insights/unanswered` | 没答上的问题（教师） |
 | `/api/units`、`PUT /api/units/{id}/items`、`POST /api/units/{id}/publish` | 课程单元、编排、发布 |
-| `/api/assignments`、`/api/assignments/{id}/submission`、`/api/submissions/{id}/grade` | 作业、提交、批改 |
+| `/api/assignments`、`/api/assignments/{id}/submissions`（文本）、`/api/assignments/{id}/submissions/file`（文件）、`/api/submissions/{id}/grade` | 作业、提交、批改；保留第 8 课既有文本提交路径 |
 | `/api/quizzes`、`/api/quizzes/{id}/attempts`、`/api/wrong-items` | 练习、作答、错题本 |
 | `/api/announcements`、`/api/notifications` | 公告、通知 |
 | `GET /api/dashboard` | 首页待办 |
@@ -423,13 +423,17 @@ CSV 单次最多 200 行。初始口令由服务端随机生成，bcrypt 哈希�
 
 ### 3.10 实施顺序
 
-拆成三个 OpenSpec change，每个对应一个模块：
+按 `docs/standards/08-review.md` 的规模约束，2.0 拆成七个 OpenSpec change：模块一保留历史 change，模块二、三各按 capability 拆成三个。
 
-1. **`2026-10-14-upgrade-material-library`**：数据库迁移机制、页面框架、现有问题修复，以及模块一。其他两个 change 都建立在它之上，所以先做。
-2. **`add-conversational-qa`**：模块二。
-3. **`add-class-teaching`**：模块三。练习功能可以先用手动出题；等第 2 个 change 的「生成练习」完成后再接上。课程单元要编排材料、练习和作业，学情统计要读这些数据，所以这两项放在这个 change 的最后。
+1. **`2026-10-14-upgrade-material-library`**：数据库迁移机制、页面框架、现有问题修复，以及模块一。其它 change 都建立在它提供的材料、版本、引用、阅读和页面壳层上，所以先做。该 change 有 4 个 capability，属于历史规模例外，理由和失效时间写在 design。
+2. **`2026-12-05-add-conversational-qa`**：模块二的会话、消息、SSE、引用、范围和停止/重生成。
+3. **`2026-12-05-add-class-assistant`**：模块二的班级助手配置和总结/材料讲解/练习草稿技能。
+4. **`2026-12-05-add-qa-insights`**：模块二的回答反馈、未命中问题与无用回答聚合。
+5. **`2026-12-05-add-class-membership`**：模块三的邀请码、注册、CSV 导入、改密与重置口令。
+6. **`2026-12-05-add-course-teaching`**：模块三的课程单元、学习路径、单元范围提问和作业工作流。
+7. **`2026-12-05-add-practice-insights`**：模块三的练习/错题、公告/通知、学情和首页待办。
 
-第 2、3 个 change 之间只有「生成练习」这一处依赖，先做哪个都可以。每个 change 都按「提案 → 评审 → 实现 → 跑 verify → 归档」的顺序推进。
+依赖顺序：1 完成后，2、3、4 可并行；5 完成后，6 可做；6 和 7 之间只有“生成练习草稿”与题目/学情的衔接，先做 6 再做 7 更稳。每个 change 都按“提案 → 评审 → 实现 → 跑 verify → 归档”的顺序推进。当前 main 的 `add-class-teaching` 只是规划里的模块名，实际落地以本节的七个 change 为准。
 
 ---
 
@@ -441,7 +445,7 @@ CSV 单次最多 200 行。初始口令由服务端随机生成，bcrypt 哈希�
 
 | 角色 | 姓名 | 学号 | 负责 |
 | --- | --- | --- | --- |
-| 角色一：制定规约 | 李斯坦 | 2601210362 | 写三个 OpenSpec change 的提案、设计、规约和任务清单；实现过程中规约需要修改的，由他先改 |
+| 角色一：制定规约 | 李斯坦 | 2601210362 | 写 2.0 七个 OpenSpec change 的提案、设计、规约和任务清单；实现过程中规约需要修改的，由他先改 |
 | 角色二：开发系统 | 韩雅慧 | 2601210643 | 按规约实现全部功能：底座、模块一、模块二、模块三；保证 `main` 分支随时能用 Compose 启动、主路径能走通 |
 | 角色三：项目验收 | 禹霖 | 2601210536 | 按规约写验收脚本和检查清单，逐条判定是否完成，写验收记录 |
 
@@ -487,7 +491,7 @@ CSV 单次最多 200 行。初始口令由服务端随机生成，bcrypt 哈希�
 4. 角色三逐条验收，写验收记录；不通过的退回角色二。
 5. 全部通过后，角色一把 delta 合进 `openspec/specs/`，然后归档这个 change。
 
-三个 change 可以错开进行：角色二开发第 1 个 change 时，角色一写第 2、3 个 change 的规约，角色三写第 1 个 change 的验收。
+七个 change 可以错开进行：角色二开发模块一时，角色一写模块二/三的其余规约，角色三写模块一的验收。
 
 ### 4.5 个人贡献记录
 

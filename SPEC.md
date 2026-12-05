@@ -1,13 +1,13 @@
 # CampusClaw 2.0 规约
 
-> **当前提交重点：第 7 课骨架 + 第 8 课异步批改（已归档）+ 第 9 课安全加固（已归档）。** 三者均通过本地、隔离验收和 CI；安全证据见 `reports/security-fix-log.md`、`reports/gate-red-green.md`、`reports/sec08-experiment.md`；材料库是当前活动 change。
+> **当前提交重点：第 7 课骨架 + 第 8 课异步批改（已归档）+ 第 9 课安全加固（已归档）+ 2.0 规约（活动，未实现）。** 前三条均通过本地、隔离验收和 CI；2.0 规约覆盖材料库、智能问答和班级教学，具体入口见 `openspec/changes/`。
 
 | 项目 | 内容 |
 | --- | --- |
 | 已归档 change | `2026-10-28-establish-platform-foundation` |
 | 第 8 课 change | `2026-11-05-add-async-grading`（已归档，`async-202`） |
 | 第 9 课 change | `2026-11-17-harden-security`（已归档） |
-| 当前活动 change | `2026-10-14-upgrade-material-library`（未实现） |
+| 当前活动 change | 2.0 规约 7 个：material-library + 模块二 3 个 + 模块三 3 个（均未实现） |
 | 负责人 | 李斯坦（角色一：制定规约） |
 | 评审 | 韩雅慧（角色二：开发系统）、禹霖（角色三：项目验收） |
 | 骨架标签 | `v0.1.0-skeleton` |
@@ -20,7 +20,7 @@
 - `make check` 是合并前门禁；`make grade` 是独立 Compose 验收，生成 HTML/JSON 报告。
 - 第 8 课异步批改已实现：提交返回 202 + `task_id`，任务持久化，outbox 投递，独立 worker 消费，失败退避/死信，重复只出一份结果；`verify.py` 含 P95、停 worker、kill 重投、5 次死信。
 - 第 9 课安全加固已实现：CSRF/Origin、教师配置权限、受控技能入口、`audit_logs` 七列、SQLi/XSS/CSRF 反例、`security_gate` 红绿和 SEC-08 四步实验。
-- 材料库（PDF/Word/PPT、后台索引、版本、回收站、阅读进度）还没有实现，规约在后续 change。
+- 2.0 规约已写、代码未实现：材料库、会话问答、班级助手、问答洞察、班级成员、课程教学、练习与学情共 7 个活动 change。
 
 ## 已归档 change：platform foundation
 
@@ -55,16 +55,19 @@
 
 范围：只做最小安全链路，不做设置页 UI、真实外部工具调用、生产 HTTPS 或 schema_migrations。第 9 课逐节对照见 [`docs/lesson-09/checklist.md`](docs/lesson-09/checklist.md)。
 
-## 当前活动 change：material library
+## 当前活动 change：CampusClaw 2.0
 
-| 文件 | 内容 |
-| --- | --- |
-| [`proposal.md`](openspec/changes/2026-10-14-upgrade-material-library/proposal.md) | 材料库、多格式、版本、回收站、阅读进度 |
-| [`design.md`](openspec/changes/2026-10-14-upgrade-material-library/design.md) | 迁移、抽取、先建后换、版本冲突、原文坐标 |
-| [`specs/`](openspec/changes/2026-10-14-upgrade-material-library/specs/) | 26 条需求、151 个场景 |
-| [`tasks.md`](openspec/changes/2026-10-14-upgrade-material-library/tasks.md) | 46 条任务，未勾选 |
+| 模块 | change | 内容 |
+| --- | --- | --- |
+| 模块一 | `2026-10-14-upgrade-material-library` | 多格式、后台索引、版本、回收站、阅读进度、页面壳层；4 capability，历史规模例外 |
+| 模块二 | `2026-12-05-add-conversational-qa` | 会话、SSE、引用、范围、停止/重生成 |
+| 模块二 | `2026-12-05-add-class-assistant` | 班级助手、总结/材料讲解/练习草稿 |
+| 模块二 | `2026-12-05-add-qa-insights` | 回答反馈、未命中问题、无用回答 |
+| 模块三 | `2026-12-05-add-class-membership` | 邀请码、注册、CSV 导入、改密/重置 |
+| 模块三 | `2026-12-05-add-course-teaching` | 单元、学习路径、作业工作流 |
+| 模块三 | `2026-12-05-add-practice-insights` | 练习/错题、公告/通知、学情/首页 |
 
-它依赖已归档的 foundation 骨架；日志、`/live`/`/health`/`/ready` 和优雅停机不再重复定义。
+七个 change 均依赖已归档的 foundation、async-grading 和 security-hardening；模块一还提供后续 change 依赖的材料、版本、引用、阅读和页面壳层。规约已写，代码未实现；后续按各 change 的 `tasks.md` 实现和验收。
 
 ## 核心边界
 

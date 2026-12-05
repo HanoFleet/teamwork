@@ -2,13 +2,13 @@
 
 ## Purpose
 
-规定迭代 2 的本班知识库检索：切片入库、三种检索模式、出处可回溯，以及没有依据时不得生成回答。本 change 修改索引时机、原文坐标、重建方式和引用版本；未列出的既有条款继续有效。
+规定本班知识库检索：后台切片入库、三种检索模式、出处可回溯、班级隔离，以及没有依据时不得生成回答。本 change 修改索引时机、原文坐标、页码/幻灯片字段、重建参数和引用版本；未列出的既有条款继续有效。
 
 ## MODIFIED Requirements
 
 ### Requirement: 上传后切分并建立索引
 
-教师上传成功、材料行、版本 1 和 `knowledge_entries` 已提交之后，系统 MUST 在后台按本次切分策略把当前版本正文切成切片，写入 `knowledge_chunks`，再按每批 32 条调用嵌入服务，把向量写入 Qdrant。每次索引任务 MUST 绑定开始时的 `material_id`、`version` 和 generation；worker 完成时若 `materials.current_version` 已变化或材料行已不存在，MUST NOT 切换 `current_generation`，只清理本次新 generation，并把材料留给新版本的任务。上传接口 MUST 在索引完成前返回 201；材料 MUST 暴露 `pending`、`indexing`、`ready`、`failed` 状态和 `index_error`。向量主键 MUST 等于切片 id，并与 payload 中的 `chunk_id` 相同。Qdrant payload MUST 只含 `class_id`、`material_id`、`knowledge_entry_id`、`chunk_id`、`chunk_index`、`generation`，MUST NOT 含切片正文。未指定策略时 MUST 使用 `auto`：最大 800 字、重叠 80 字，优先在空行、换行、句号处断开。种子材料和重启时处于 `pending` 或 `indexing` 的材料 MUST 重新排队。`knowledge_entries.body` MUST 是当前版本的原文或抽取文本，预处理不得改写该字段。迁移前已存在的切片 MUST 保留 `generation=0` 作为 legacy，可继续检索，但不保证 `start/end` 可高亮。
+提交后 MUST 后台切分写 `knowledge_chunks`，每批32条嵌入并写 Qdrant。任务 MUST 绑定 `material_id/version/generation`；若版本变化或材料不存在，MUST NOT 切换 `current_generation`，只清新 generation。上传 MUST 索引前返回 201；材料 MUST 暴露 `pending/indexing/ready/failed` 和 `index_error`。向量主键 MUST 等于切片 id 和 payload `chunk_id`；payload MUST 只含班级、材料、知识条目、切片 id、序号和 generation，MUST NOT 含正文。未指定策略 MUST 用 `auto`：800 字窗口、80 字重叠，优先空行/换行/句号。种子和启动时 `pending/indexing` MUST 重排。`knowledge_entries.body` MUST 是当前原文，预处理不得改写。迁移前切片 MUST 保留 `generation=0` legacy，可检索但不高亮。
 
 #### Scenario: 上传后本班可按原文检索
 
@@ -36,7 +36,7 @@
 #### Scenario: 索引状态可观察
 
 - **GIVEN** 教师上传一份合法材料
-- **WHEN** 立即查询材料详情，随后每 2 秒查询一次
+- **WHEN** 立即查询材料详情，然后每 2 秒查询一次
 - **THEN** 第一次为 `pending` 或 `indexing`
 - **AND** 完成后变为 `ready`；失败时为 `failed` 且带 `index_error`
 - **AND** 状态变化不需要重新上传
@@ -63,9 +63,17 @@
 - **THEN** 检索仍返回旧 generation 的命中
 - **AND** 旧切片的 `start/end` 若为 legacy，则前端只显示摘录，不强行高亮
 
+#### Scenario: legacy generation 0 可检索但不保证高亮
+
+- **GIVEN** 材料只有迁移前写入的 `generation=0` 切片，且状态为 `ready`
+- **WHEN** 学生用原文词做 `keyword` 检索
+- **THEN** 命中仍返回该材料
+- **AND** 响应带 `version` 和 `excerpt`，但 `start/end` 只作为 legacy 提示，前端不高亮
+- **AND** 重建到新 generation 后同一命中恢复可高亮
+
 ### Requirement: 三种检索模式
 
-系统 MUST 提供 `keyword`、`vector`、`hybrid` 三种模式，未指定时 MUST 使用 `hybrid`。空查询 MUST 返回 400。`POST /api/search` MAY 接受 `scope` 对象 `{material_ids?: number[], tag?: string}`，两者同时出现时取交集；`material_ids` 中每个 id MUST 存在于会话班级，跨班、已删除或不存在的 id MUST 返回同形 404；省略 `material_ids` 等于不限，空数组等于无结果；`tag` MUST 为 1 至 32 个字符；省略 `scope` 等于本班全部材料。`keyword` MUST 只查 MySQL 全文索引（`FULLTEXT ... WITH PARSER ngram`，token 长度 2），只查 `materials.current_generation` 中 `index_status='ready'` 的切片，MUST NOT 调用嵌入，MUST NOT 访问 Qdrant。`vector` MUST 先把问句做成向量，在 Qdrant 里按会话班级和当前 generation 过滤，丢弃余弦相似度低于 0.35 的候选，再用向量主键回 MySQL 取正文。`hybrid` MUST 同时走两路，各路先按自己的规则过滤，再用 RRF（`k = 60`）按名次融合；缺席的一路 MUST NOT 贡献分数。摘录 MUST 取自 MySQL 的 `chunk_text`。Qdrant 不可用时，`keyword` MUST 仍能返回结果；`vector` 与 `hybrid` MUST 返回 503，MUST NOT 编造相似度。
+MUST 提供 `keyword/vector/hybrid`，默认 `hybrid`；空查询 400。搜索 MAY 带 `scope:{material_ids?,tag?}`，同现取交集；id MUST 属本班，跨班/删除/不存在 MUST 404；省略不限，空数组无结果；tag≤32；省略 scope 为全班。`keyword` MUST 只查 ngram 索引、当前 generation 的 `ready` 切片，SQL MUST 带 `materials.deleted_at IS NULL`，不调嵌入/Qdrant。`vector` MUST 向量化后按班级/generation 查 Qdrant，丢弃余弦 <0.35，按主键回 MySQL 取正文并过滤 `deleted_at IS NULL`。`hybrid` MUST 两路并行，各过滤后用 RRF（k=60）融合；缺席一路不计分；回表过滤已删除。摘录 MUST 取自 MySQL `chunk_text`。Qdrant 不可用时 keyword MUST 返回，vector/hybrid MUST 503，不得编造。
 
 #### Scenario: 原文用词走关键字路径
 
@@ -124,15 +132,22 @@
 - **AND** 第三次因为 m3 不属于本班而返回同形 404
 - **AND** 空 `scope` 与不传 `scope` 结果相同
 
+#### Scenario: 已删除材料不参与三种检索
+
+- **GIVEN** A 班材料 m1 已软删除且仍留有旧切片，m2 未删除
+- **WHEN** A 班用户分别用 `keyword`、`vector`、`hybrid` 检索 m1 独有词
+- **THEN** 三种模式都不返回 m1
+- **AND** 检索 m2 独有词时仍能返回 m2
+
 ### Requirement: 命中必须可回溯至原文
 
-每条命中 MUST 包含材料 id、材料标题、`version`、切片序号、`start`、`end`、`excerpt`，PDF 或 PPT 另带 `page` 或 `slide`；跨页切片 MUST 报告 `start_page`/`start_slide`（切片起始页）。`start` 含、`end` 不含，单位是当前版本正文的 Unicode 码点。调用方 MUST 能用材料 id 打开本班材料详情。摘录 MUST 来自 MySQL，MUST NOT 来自 Qdrant payload。所选模式过滤后没有候选时，响应 MUST 为 200，`hits` 为空，并给出文案「资料中未找到相关内容」。系统 MUST NOT 用低于阈值的切片凑数。
+每条命中 MUST 包含材料 id、材料标题、`version`、切片序号、`start`、`end`、`excerpt`；PDF 另带 `start_page`、`end_page`，PPT 另带 `start_slide`、`end_slide`。`start` 含、`end` 不含，单位是当前版本正文的 Unicode 码点。调用方 MUST 能用材料 id 打开本班材料详情。摘录 MUST 来自 MySQL，MUST NOT 来自 Qdrant payload。所选模式过滤后没有候选时，响应 MUST 为 200，`hits` 为空，并给出文案「资料中未找到相关内容」。系统 MUST NOT 用低于阈值的切片凑数。跨页切片 MUST 报告切片起始页或起始幻灯片；页码缺失时 MUST NOT 编造。
 
 #### Scenario: 命中带出处字段
 
 - **GIVEN** 本班检索返回至少一条 `hits`
 - **WHEN** 检查响应
-- **THEN** 每条都有材料 id、标题、`version`、切片序号、字符区间和摘录
+- **THEN** 每条都有材料 id、标题、`version`、切片序号、字符区间、摘录和切片起始页或幻灯片字段
 - **AND** 用其中的材料 id 调用本班详情接口可以打开该材料
 
 #### Scenario: 本班没有依据时不凑数
@@ -142,12 +157,19 @@
 - **THEN** 响应为 200，`hits` 为空
 - **AND** 文案为「资料中未找到相关内容」
 
-#### Scenario: 引用带版本和页码
+#### Scenario: 引用带版本和 PDF 起止页
 
 - **GIVEN** 一份 PDF 材料已 ready，当前版本为 2
 - **WHEN** 检索命中第 5 页的一段
-- **THEN** 命中含 `version=2` 和 `page=5`
+- **THEN** 命中含 `version=2`、`start_page=5`、`end_page=5` 和 `excerpt`
 - **AND** `start`、`end` 指向版本 2 原文的码点，而不是预处理后的文本
+
+#### Scenario: 引用带 PPT 起止幻灯片
+
+- **GIVEN** 一份 PPTX 材料已 ready，当前版本为 1
+- **WHEN** 检索命中第 3 张幻灯片的一段
+- **THEN** 命中含 `version=1`、`start_slide=3`、`end_slide=3` 和 `excerpt`
+- **AND** 响应不含 `start_page`/`end_page`
 
 #### Scenario: 码点区间可高亮
 
@@ -163,9 +185,16 @@
 - **THEN** 响应仍返回引用当时的 `excerpt` 和 `version=1`
 - **AND** 前端显示「原文已更新」，不把 v1 的偏移直接套到 v3
 
+#### Scenario: 页码缺失不编造
+
+- **GIVEN** 一份抽取时没有页码表的 PDF，命中只有 `start`/`end` 和 `excerpt`
+- **WHEN** 前端渲染该命中
+- **THEN** 响应不含 `start_page`/`end_page`
+- **AND** 页面不显示页码，不出现 500
+
 ### Requirement: 检索侧的班级隔离
 
-检索接口 MUST 只使用会话中的 `class_id`。查询参数、JSON 正文和请求头里的 `class_id` MUST 在解析后丢弃。关键字路径的 SQL MUST 带 `class_id = 会话班级`，且只检索当前 generation 中 `index_status='ready'` 的切片。向量路径的 Qdrant 查询 MUST 带同一 `class_id` 和 `generation` 过滤；回 MySQL 取正文时 MUST 再次核对班级。payload 中的编号 MUST NOT 单独作为正文来源。跨班检索 MUST 返回 200 且 `hits` 为空（或同一句「资料中未找到相关内容」），MUST NOT 用 403 或 404 暗示该词属于其他班。按材料 id 打开详情仍遵守 `auth-upload`：跨班与不存在都是同形 404。
+检索接口 MUST 只使用会话中的 `class_id`。查询参数、JSON 正文和请求头里的 `class_id` MUST 在解析后丢弃。关键字路径的 SQL MUST 带 `class_id = 会话班级`、`materials.deleted_at IS NULL`，且只检索当前 generation 中 `index_status='ready'` 的切片。向量路径的 Qdrant 查询 MUST 带同一 `class_id` 和 `generation` 过滤；回 MySQL 取正文时 MUST 再次核对班级和 `materials.deleted_at IS NULL`。payload 中的编号 MUST NOT 单独作为正文来源。跨班检索 MUST 返回 200 且 `hits` 为空（或同一句「资料中未找到相关内容」），MUST NOT 用 403 或 404 暗示该词属于其他班。按材料 id 打开详情仍遵守 `auth-upload`：跨班与不存在都是同形 404。
 
 #### Scenario: 请求里的班级字段不改变过滤
 
@@ -204,14 +233,21 @@
 
 #### Scenario: 索引中编辑不切换旧版本
 
-- **GIVEN** 材料 v1 正在 `indexing`，教师随后保存 v2
+- **GIVEN** 材料 v1 正在 `indexing`，教师保存 v2
 - **WHEN** v1 的 worker 完成
 - **THEN** `current_generation` 不切换，v1 新 generation 被清理
 - **AND** 材料保持 pending 等待 v2；v2 ready 后检索只使用 v2
 
+#### Scenario: 已删除材料不出现在本班检索
+
+- **GIVEN** A 班材料 m1 已软删除，m2 未删除
+- **WHEN** A 班用户分别用 `keyword` 和 `vector` 检索两篇材料共有的词
+- **THEN** 结果只含 m2
+- **AND** m1 的切片和向量不参与评分或摘录
+
 ### Requirement: 三种切分策略与重建索引
 
-系统 MUST 支持 `auto`、`custom`、`hierarchy`。`custom` 的最大长度 MUST 在 100 至 2000 字，重叠比例 MUST 在 0% 至 50%；`hierarchy` MUST 按 Markdown 标题分章，过长时再套 `auto`。已入库材料 MUST NOT 自动改切分。教师重建索引 MUST 接受 JSON `{strategy?, max_len?, overlap_ratio?}`，`strategy` 默认 `auto`；`custom` MUST 同时提供 `max_len`（100–2000）和 `overlap_ratio`（0–0.5），缺失或越界 MUST 返回 400 `invalid_query`。材料已 `pending`/`indexing` 时，reindex MUST 返回 202 并用本次参数替换排队任务；在途 run 完成后按最新参数重排，MUST NOT 并行两个 worker。上传、编辑、替换、恢复默认复用 `materials.index_strategy` 保存的最近显式策略；reindex 显式传 `strategy` 时更新该列。重建 MUST 返回 202 并使用新的 generation 先写入；全部成功后 MUST 在一个事务里切换 `materials.current_generation`、删除旧切片，事务提交后再删除旧向量（MUST NOT 在事务内调用 Qdrant）。重建期间旧索引 MUST 照常可检索；失败时 MUST 只清理新 generation，旧 generation 保持 ready。启动时 MUST 把 `pending` 或 `indexing` 的材料重新排队。学生调用重建 MUST 返回 403，且切片与向量不变。
+MUST 支持 auto/custom/hierarchy。custom 长度 100–2000、重叠 0–0.5；hierarchy 按 Markdown 标题分章，过长套auto。reindex 接受 {strategy?,max_len?,overlap_ratio?}，默认auto；custom 必须同时给 max_len/overlap_ratio，缺失/越界 400 invalid_query。pending/indexing 时 reindex 202 并替换排队参数；在途 run 完成后按最新参数重排，不得并行 worker。上传/编辑/替换/恢复复用 index_strategy/index_max_len/index_overlap_ratio；reindex 显式传参同时更新三列，不得只更新 strategy。重建用新 generation 先写；成功后事务切换 current_generation、删旧切片，提交后删旧向量（不得事务内调 Qdrant）。重建期间旧索引可用；失败只清新generation。启动重排 pending/indexing；学生403。
 
 #### Scenario: 更换策略必须显式重建
 
@@ -264,3 +300,11 @@
 - **THEN** 该材料重新排队
 - **AND** 旧 generation 在重排完成前仍可检索
 - **AND** 新 generation 成功后完成切换，失败则保留旧 generation
+
+#### Scenario: reindex 持久化三列参数
+
+- **GIVEN** 材料当前 `index_strategy=auto`、`index_max_len=800`、`index_overlap_ratio=0.000`
+- **WHEN** 教师调用 reindex，传 `{strategy:"custom",max_len:1200,overlap_ratio:0.2}` 并等待 ready
+- **THEN** `materials.index_strategy` 变为 `custom`，`index_max_len` 变为 1200，`index_overlap_ratio` 变为 0.200
+- **AND** 下一次编辑或替换复用这三个值
+- **AND** api 重启补排时仍使用这三个值
