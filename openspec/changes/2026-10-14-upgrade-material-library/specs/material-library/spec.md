@@ -2,13 +2,13 @@
 
 ## Purpose
 
-规定教师和学生围绕材料库的新增行为：批量上传、索引进度、回收站、标签、版本、原文定位、阅读进度和收藏。所有场景都必须能通过 API、数据库、Go 测试或 Playwright 复现。
+规定教师和学生围绕材料库的新增行为：多格式上传与逐文件进度、回收站、标签与分页、编辑与版本、原文定位、阅读进度与最近阅读。所有场景都必须能通过 API、数据库、Go 测试或 Playwright 复现。
 
 ## ADDED Requirements
 
-### Requirement: 批量上传与索引进度
+### Requirement: 多格式上传与逐文件进度
 
-教师 MUST 能通过 `POST /api/materials/batch` 以 `multipart/form-data` 提交 1 至 20 个文件，字段 `files` 可重复；可附带 `client_ids`（JSON 字符串数组，缺省时用 1 基序号）。单文件上限 `MAX_UPLOAD_BYTES`，总上限 20 MiB；0 个文件 400 `no_files`，超过 20 个 400 `too_many_files`，请求级失败无写入。每个文件独立校验和写入，一个失败不影响其他；全部失败仍返回 201，items 全部 `ok=false` 且无新增。响应 items 带 `client_id`、成功项 `id/title/version=1/index_status=pending`、失败项 `error`。索引状态为 `pending/indexing/ready/failed`，failed 带 `index_error`，前端每 2 秒轮询，教师可 reindex（202）。学生 403 且无残留。
+教师 MUST 用 `POST /api/materials` 上传单文件，用 `POST /api/materials/batch` 以重复字段 `files` 提交 1–20 个文件；`client_ids` MUST 为 JSON 数组且长度匹配文件数，缺省用 1 基序号。单文件上限 `MAX_UPLOAD_BYTES`，请求总大小 MUST ≤20 MiB，超过 MUST 413。批量 MUST 逐文件校验/写入，一个失败 MUST NOT 影响其他；全失败仍 201 且无新增。items MUST 带 `client_id`、`ok`、成功项 `id/title/version=1/index_status=pending`、失败项 `error`。前端 MUST 为每个文件显示上传中、待索引、索引中、可检索或失败，失败可重试；索引状态 MUST 每 2 秒轮询。索引状态 MUST 为 `pending/indexing/ready/failed`，failed 带 `index_error`，教师可 reindex 并得到 202。学生调用 MUST 403 且无残留。
 
 #### Scenario: 一批文件独立完成
 
@@ -17,6 +17,29 @@
 - **THEN** 响应状态为 201，2 个 item 带 `id` 且 `index_status=pending`，1 个 item 为 `ok=false,error=invalid_file`
 - **AND** `materials` 和 `material_versions` 各新增 2 行，上传目录新增 2 个文件
 - **AND** 损坏 PDF 不留下文件或数据库行
+
+#### Scenario: 逐文件显示上传中与索引状态
+
+- **GIVEN** `teacher_a` 选择 3 个合法文件并开始批量上传
+- **WHEN** 上传队列渲染
+- **THEN** 每个文件先显示「上传中」和各自的进度
+- **AND** 上传完成后分别显示「待索引」「索引中」「可检索」，失败项显示错误码
+- **AND** 一个文件失败不改变另外两个文件的状态
+
+#### Scenario: DOCX 标题切分与大纲
+
+- **GIVEN** `teacher_a` 上传一份含「第一章」标题样式和正文段落的 `.docx`
+- **WHEN** 材料索引变为 `ready` 并请求详情
+- **THEN** 正文中该标题以 `# 第一章` 出现
+- **AND** `outline` 返回该标题的 `level=1` 和原文码点 `offset`
+- **AND** 层级检索策略 `hierarchy` 重建时能把该标题作为分章边界
+
+#### Scenario: 加密与大小边界逐项失败
+
+- **GIVEN** `teacher_a` 批量提交加密 PDF、解压后超过 100 MiB 的 DOCX 和超过 `MAX_UPLOAD_BYTES` 的文件
+- **WHEN** 调用 `POST /api/materials/batch`
+- **THEN** 响应 201，三个 item 均为 `ok=false`，`error` 分别为 `encrypted_pdf`、`archive_too_large`、`payload_too_large`
+- **AND** 材料表、版本表和上传目录都没有新增
 
 #### Scenario: 索引状态按 2 秒轮询到 ready
 
@@ -28,9 +51,9 @@
 #### Scenario: 索引失败与重试
 
 - **GIVEN** `EMBEDDING_URL` 指向不可达地址
-- **WHEN** 教师上传一份合法材料，随后恢复嵌入服务
-- **THEN** 上传返回 201；随后 `index_status=failed`，`index_error` 非空
-- **AND** 调用 `POST /api/materials/{id}/reindex` 返回 202，索引完成后状态变为 `ready`
+- **WHEN** 教师上传一份合法材料，恢复嵌入服务后调用 reindex
+- **THEN** 上传返回 201；索引失败时 `index_status=failed`，`index_error` 非空
+- **AND** `POST /api/materials/{id}/reindex` 返回 202，索引完成后状态变为 `ready`
 
 #### Scenario: 单文件超限只失败该项
 
@@ -45,6 +68,13 @@
 - **WHEN** 批量提交 21 个文件
 - **THEN** 响应状态为 400，`error=too_many_files`
 - **AND** `materials`、`material_versions` 和上传目录均无新增
+
+#### Scenario: 批量请求超过 20 MiB 返回 413
+
+- **GIVEN** `teacher_a` 已登录，每个文件都未超过 `MAX_UPLOAD_BYTES`
+- **WHEN** 批量提交的文件总大小超过 20 MiB
+- **THEN** 响应状态为 413，`error=payload_too_large`
+- **AND** 材料表、版本表和上传目录都没有新增
 
 #### Scenario: 学生批量上传被拒绝
 
@@ -74,9 +104,9 @@
 - **THEN** 响应 201，两个 item 的 `client_id` 分别为 `a`/`b`，`ok=false`
 - **AND** 材料表、版本表和上传目录都没有新增
 
-### Requirement: 删除、撤销与回收站
+### Requirement: 删除、恢复、回收站分页与彻底删除
 
-本班教师 MUST 能软删除材料：DELETE 返回 204 并写 `deleted_at`；删除后学生所有读路径（列表、详情、文件、检索、问答、收藏、最近、快捷搜索）立即不可见，教师只在回收站看到。回收站可恢复：restore 接受 `{base_version}`，返回 200，清空 `deleted_at`；版本不是当前版本返回 409 `version_conflict`；未删除或已恢复材料返回 409 `not_deleted`。删除不取消在途索引，但不得重新可见；恢复返回删除前 `index_status`：ready 保持，pending/indexing 继续排队，failed 保持并需手动 reindex。purge 只在回收站：返回 204，清理文件、版本、知识条目正文、切片、向量、标签关联、阅读进度和收藏；取消排队/在途索引，worker 发现行不存在时丢弃新 generation，不写切片/向量；未删除材料 purge 返回 409 `not_deleted`；彻底删除后按 id 404；跨班/不存在同形 404；学生写接口 403。
+本班教师 MUST 能软删除材料：`DELETE` 返回 204 并写 `deleted_at`；删除后学生所有读路径（列表、详情、文件、检索、问答、收藏、最近、快捷搜索）MUST 立即不可见，教师只在回收站看到。`GET /api/trash` MUST 只允许本班教师，`page/page_size` 默认 20、最大 100，按 `deleted_at DESC,id DESC`，响应 MUST 含 `items/page/page_size/total`。restore MUST 接受 `{base_version}`，成功清空 `deleted_at` 并保留版本、标签、进度、收藏；版本不是当前版本 MUST 409 `version_conflict`；未删除或已恢复 MUST 409 `not_deleted`。purge MUST 只对已删除材料返回 204，清理文件、版本、知识条目、切片、向量、标签关联、阅读进度和收藏；未删除 MUST 409 `not_deleted`。学生写接口或读取回收站 MUST 403；跨班、不存在、非法 id MUST 同形 404。
 
 #### Scenario: 删除立即隐藏
 
@@ -97,16 +127,52 @@
 
 #### Scenario: 恢复保留版本
 
-- **GIVEN** id=1 有 3 个版本、2 个标签、1 条阅读进度
+- **GIVEN** id=1 有 3 个版本、2 个标签、1 条阅读进度和 1 条收藏
 - **WHEN** 教师从回收站恢复
-- **THEN** 3 个版本、2 个标签和该学生的阅读进度都仍存在
+- **THEN** 3 个版本、2 个标签、该学生的阅读进度和收藏都仍存在
 - **AND** `current_version` 不变，索引状态保持恢复前的值
+
+#### Scenario: 恢复版本冲突 409
+
+- **GIVEN** 材料 id=1 已删除，`current_version=3`，教师请求 restore 时 `base_version=2`
+- **WHEN** 调用 `POST /api/materials/1/restore`
+- **THEN** 响应 409，`error=version_conflict`，含 `current_version=3`
+- **AND** `deleted_at` 仍非空，版本、标签、进度和收藏都不变
+
+#### Scenario: 未删除或重复恢复被拒绝
+
+- **GIVEN** 材料 id=1 未删除；另一份材料 id=2 已删除并已恢复
+- **WHEN** 教师分别对 id=1 和 id=2 调用 restore，`base_version` 都等于当前版本
+- **THEN** 两个响应都是 409，`error=not_deleted`
+- **AND** 两份材料的 `deleted_at` 仍为空，版本行不变
+
+#### Scenario: 回收站分页
+
+- **GIVEN** 本班回收站有 25 份已删除材料，`deleted_at` 各不相同
+- **WHEN** 教师请求 `GET /api/trash?page=2&page_size=10`
+- **THEN** 响应 200，`page=2`、`page_size=10`、`total=25`，items 为 10 条
+- **AND** 按 `deleted_at DESC, id DESC` 排列，不同页不重复
+- **AND** 学生请求同一接口返回 403
+
+#### Scenario: 回收站分页越界
+
+- **GIVEN** 本班回收站有 3 份材料
+- **WHEN** 教师请求 `page=0`、`page_size=101` 或 `page=4`
+- **THEN** 前两个请求返回 400 `invalid_pagination`
+- **AND** `page=4` 返回 200 空 items，`total=3`
+
+#### Scenario: 学生读取回收站 403
+
+- **GIVEN** `student_a1` 已登录，本班回收站有材料
+- **WHEN** 请求 `GET /api/trash`
+- **THEN** 响应 403，`error=forbidden`
+- **AND** 响应不含任何回收站标题或 `deleted_at`
 
 #### Scenario: 彻底删除清理关联数据
 
-- **GIVEN** 回收站中的 id=1 有文件、3 个版本、切片和向量
+- **GIVEN** 回收站中的 id=1 有文件、3 个版本、2 个标签关联、1 条阅读进度和 1 条收藏
 - **WHEN** 教师调用 `DELETE /api/materials/1/purge`
-- **THEN** 响应 204；文件、`materials`、`material_versions`、`knowledge_chunks` 和 Qdrant 点都不存在
+- **THEN** 响应 204；文件、`materials`、`material_versions`、`knowledge_entries`、`material_tags`、`material_reads`、`favorites`、`knowledge_chunks` 和 Qdrant 点都不存在
 - **AND** 教师和学生按 id 访问都是 404
 
 #### Scenario: 索引中彻底删除不复活
@@ -137,23 +203,16 @@
 - **THEN** 响应 404，响应体与删除不存在的 id 相同
 - **AND** A 班材料的 `deleted_at` 仍为空
 
-#### Scenario: 未删除或重复恢复被拒绝
-
-- **GIVEN** 材料 id=1 未删除；另一份材料 id=2 已删除并已恢复
-- **WHEN** 教师分别对 id=1 和 id=2 调用 restore，`base_version` 都等于当前版本
-- **THEN** 两个响应都是 409，`error=not_deleted`
-- **AND** 两份材料的 `deleted_at` 仍为空，版本行不变
-
 #### Scenario: 删除中的索引不重新可见
 
 - **GIVEN** 材料 id=1 正在 `indexing`，学生可见
-- **WHEN** 教师删除 id=1，后台索引随后完成
+- **WHEN** 教师删除 id=1，后台索引完成
 - **THEN** 学生列表、详情、文件和检索始终看不到 id=1
 - **AND** 教师回收站能看到 id=1；恢复后 `ready` 保持 ready、`pending`/`indexing` 继续排队、`failed` 保持 failed 需手动 reindex
 
 ### Requirement: 标签、重命名、排序和分页
 
-本班教师 MUST 能通过 `PATCH /api/materials/{id}` 重命名材料并设置标签。请求体 `{title?, tags?}`；省略字段不变，`tags` 整体替换，`[]` 清空。`title` 1–255 字符，空或超长 400 `invalid_request`；标签 1–32 字符、每材料最多 10 个、同名复用，非法 400 `invalid_tag`。`GET /api/materials` 支持 `q/tag/sort/page/page_size`（默认 20，最大 100）；`q` 对标题和正文做大小写不敏感子串匹配，`sort` 只允许白名单值，默认 `created_desc`，非法 `sort` 或分页返回 400 `invalid_pagination`；响应含 `items/page/page_size/total`，同值按 `id DESC` 兜底；请求 `class_id` 忽略。学生只读，PATCH 403；非法分页 400 `invalid_pagination`，不修改数据。
+教师 MUST 能用 `PATCH /api/materials/{id}` 重命名/设标签；`{title?,tags?}` 省略项 MUST 不变，`tags` MUST 整体替换，`[]` MUST 清空。`title` MUST 1–255 字符，空/超长 MUST 400 `invalid_request`；标签 1–32 字符、每材料 ≤10；同名复用，新名在本班创建。未知 tag MUST 200 空列表且不建标签。列表 MUST 支持 q/tag/sort/page/page_size；sort 白名单 MUST 为 created_desc/created_asc/updated_desc/updated_asc/title_asc/title_desc，默认 created_desc；非法 sort/分页 MUST 400 invalid_pagination；响应 MUST 含 items/page/page_size/total，同值按 id DESC。请求 class_id MUST 忽略；学生 PATCH MUST 403；跨班 MUST 同形 404。
 
 #### Scenario: 标签筛选、排序与分页
 
@@ -161,6 +220,20 @@
 - **WHEN** `teacher_a` 请求 `GET /api/materials?tag=第一章&sort=title_asc&page=2&page_size=10&class_id=<B班id>`
 - **THEN** 响应 200，`total=12`，`items` 为 2 条，全部属于 A 班且标签为「第一章」
 - **AND** 按标题升序排列，同标题按 id 降序；不含 B 班标题
+
+#### Scenario: 排序白名单
+
+- **GIVEN** A 班有创建时间、更新时间、标题各不相同的材料
+- **WHEN** 依次使用 `sort=created_desc`、`created_asc`、`updated_desc`、`updated_asc`、`title_asc`、`title_desc`
+- **THEN** 六次请求都返回 200
+- **AND** 顺序分别符合对应字段和方向，同值按 `id DESC`
+
+#### Scenario: 非法排序
+
+- **GIVEN** 已登录用户
+- **WHEN** 请求 `GET /api/materials?sort=popular_desc` 或 `sort=title`
+- **THEN** 响应 400，`error=invalid_pagination`
+- **AND** 响应不含材料数据
 
 #### Scenario: 非法分页
 
@@ -176,6 +249,27 @@
 - **THEN** 响应 200，详情中的标题和标签更新
 - **AND** 本班同名标签只保留一行
 - **AND** 重命名不生成新版本，不触发重新索引
+
+#### Scenario: 标题边界
+
+- **GIVEN** `teacher_a` 已登录，本班材料 id=1
+- **WHEN** PATCH 提交空标题、全空白标题或 256 字符标题
+- **THEN** 每个请求都返回 400 `invalid_request`
+- **AND** 标题、标签、版本和索引状态都不变
+
+#### Scenario: 未知标签筛选返回空列表
+
+- **GIVEN** A 班没有名为「不存在」的标签
+- **WHEN** 请求 `GET /api/materials?tag=不存在`
+- **THEN** 响应 200，`items=[]`，`total=0`
+- **AND** `tags` 表不新增「不存在」
+
+#### Scenario: PATCH 中的未知标签被创建
+
+- **GIVEN** A 班没有名为「新标签」的标签
+- **WHEN** 教师 PATCH `{"tags":["新标签","新标签"]}`
+- **THEN** 响应 200，材料只关联一个「新标签」
+- **AND** `tags` 表在 A 班新增一行，不出现重复
 
 #### Scenario: 学生修改被拒绝
 
@@ -206,9 +300,9 @@
 - **AND** 第二次后标签为空，标题不变
 - **AND** 两次都不生成新版本，不触发重新索引
 
-### Requirement: 在线编辑正文
+### Requirement: 在线编辑、版本历史与文件替换
 
-本班教师 MUST 能编辑 `.txt` 和 `.md` 正文：`PUT /api/materials/{id}/content`，请求体为 `{body, change_note, base_version}`；`body` 上限 `MAX_UPLOAD_BYTES`，`change_note` 上限 200 字符。每次保存 MUST 在 `material_versions` 追加一行并把 `current_version` 加 1，MUST NOT 改写旧版本；随后 MUST 排队后台索引。`base_version` 不等于当前版本时 MUST 返回 409 `version_conflict`，响应含 `current_version` 和最新 `body`，MUST NOT 写入新版本。非 `.txt` 或 `.md` 材料调用本接口 MUST 返回 400 `not_editable`。学生调用 MUST 返回 403；跨班或不存在 id MUST 返回同形 404。
+教师 MUST 编辑 txt/md、替换 PDF/DOCX/PPTX 并管理版本。PUT content 接受 {body,change_note,base_version}；body ≤MAX_UPLOAD_BYTES，change_note ≤200，超限 MUST 400/413；非文本 MUST 400 not_editable。POST file MUST 复用抽取，只接受同 file_type 二进制；文本 MUST 400 not_replaceable，类型不同 MUST 400 type_mismatch。保存/替换/恢复 MUST 追加版本、current_version+1 并排队索引；base_version 不匹配 MUST 409 version_conflict，文本带 body，二进制带 latest_file_url。版本接口 MUST 仅本班教师；文本版本 MUST 400；学生 MUST 403；跨班/不存在/非法 MUST 404。编辑页桌面 MUST 左编辑右预览，窄屏 MUST 堆叠；预览不得执行脚本；冲突 MUST 显示差异并可覆盖/放弃。
 
 #### Scenario: 编辑生成新版本并重建索引
 
@@ -218,13 +312,58 @@
 - **AND** `material_versions` 有 v1、v2，v1 正文仍含「旧内容」
 - **AND** `index_status=pending`；ready 后 `keyword` 检索「新内容」命中，检索「旧内容」不命中
 
+#### Scenario: 修改说明边界
+
+- **GIVEN** 材料 id=1 的 `current_version=1`，教师分别提交 200 字符和 201 字符的 `change_note`
+- **WHEN** 调用 `PUT /api/materials/1/content`
+- **THEN** 200 字符的请求返回 200 并新增 v2
+- **AND** 201 字符的请求返回 400 `invalid_request`，不新增版本
+- **AND** `current_version` 保持提交前的值
+
+#### Scenario: 正文超限返回 413
+
+- **GIVEN** 材料 id=1 为 `.md`，`current_version=1`
+- **WHEN** `PUT /api/materials/1/content` 提交超过 `MAX_UPLOAD_BYTES` 的 `body`
+- **THEN** 响应 413，`error=payload_too_large`
+- **AND** 不新增版本，`current_version` 不变
+
 #### Scenario: 并发编辑冲突
 
 - **GIVEN** 两个浏览器窗口都以 `base_version=1` 打开同一份材料
-- **WHEN** 窗口 A 保存成功，窗口 B 随后保存
+- **WHEN** 窗口 A 保存成功，窗口 B 再次保存
 - **THEN** 窗口 B 得到 409，响应含 `error=version_conflict`、`current_version=2` 和最新正文
 - **AND** v2 内容仍是 A 的正文，没有被覆盖
 - **AND** B 以 `base_version=2` 重新提交后成功生成 v3
+
+#### Scenario: 冲突差异与覆盖
+
+- **GIVEN** 窗口 B 收到 409 和最新正文，页面显示本地草稿与最新正文的差异
+- **WHEN** 教师选择「覆盖」并以 `base_version=2` 提交
+- **THEN** 请求成功生成 v3，正文为本地草稿
+- **AND** v2 仍保留在版本历史中
+- **AND** 差异视图列出新增和删除行
+
+#### Scenario: 冲突差异与放弃
+
+- **GIVEN** 窗口 B 收到 409 和最新正文
+- **WHEN** 教师选择「放弃」本地草稿
+- **THEN** 页面加载 v2 正文，`current_version` 仍为 2
+- **AND** 不新增 v3，草稿键被删除
+- **AND** 版本列表仍只有 v1、v2
+
+#### Scenario: 编辑页左编辑右预览
+
+- **GIVEN** 教师打开 `/materials/1/edit`，浏览器视口为 1440×900
+- **WHEN** 输入 Markdown 正文
+- **THEN** 左侧显示 textarea，右侧实时显示渲染预览
+- **AND** 预览中的 `<script>` 只作为文本显示，不执行
+
+#### Scenario: 窄屏编辑页上下堆叠
+
+- **GIVEN** 教师打开 `/materials/1/edit`，浏览器视口为 390×844
+- **WHEN** 页面渲染
+- **THEN** 编辑器在上、预览在下，均可滚动
+- **AND** 保存和冲突提示仍可操作
 
 #### Scenario: 学生编辑被拒绝
 
@@ -246,10 +385,6 @@
 - **WHEN** `PUT /api/materials/1/content`
 - **THEN** 响应 400，`error=not_editable`
 - **AND** `current_version` 和版本表不变
-
-### Requirement: 版本历史与恢复
-
-教师 MUST 能通过 `GET /api/materials/{id}/versions` 列出全部版本、`GET .../versions/{v}` 读取任一版本、`GET .../versions/{v}/file` 下载二进制版本、在前端比较任意两版，并通过 `POST .../versions/{v}/restore` 恢复任一版本。版本行只追加，不得被后续编辑、替换或恢复改写。恢复请求 `{base_version}`；不是当前版本返回 409 `version_conflict`，成功生成新版本并把 `current_version` 加 1，随后排队索引。版本文件下载只支持 PDF/DOCX/PPTX，用 `Content-Disposition: attachment`；`.txt/.md` 调用 MUST 返回 400 `not_replaceable`，正文用 `GET .../versions/{v}`；跨班、非法版本或不存在版本同形 404。学生访问版本列表/详情/文件 MUST 返回 403，写接口同样 403。
 
 #### Scenario: 恢复不改写历史
 
@@ -274,23 +409,12 @@
 - **THEN** 响应 200，`Content-Disposition` 以 `attachment` 开头，内容是 v1 文件
 - **AND** 请求不存在的 v3 返回 404；对 `.md` 版本调用该接口返回 400 `not_replaceable`
 
-#### Scenario: 学生不能读版本
-
-- **GIVEN** `student_a1` 已登录，本班材料 id=1 有版本
-- **WHEN** 请求版本列表、版本详情或版本文件
-- **THEN** 每个响应都是 403，`error=forbidden`
-- **AND** 不返回版本正文、文件或修改说明
-
-### Requirement: 文件替换
-
-本班教师 MUST 能替换 PDF、DOCX、PPTX 材料文件：`POST /api/materials/{id}/file`，字段为 `file`、`change_note`、`base_version`。抽取和校验规则 MUST 与上传相同；替换文件 MUST 与当前 `file_type` 相同，不同时 MUST 返回 400 `type_mismatch`。成功后 MUST 追加新版本、把 `current_version` 加 1，并排队后台索引。`base_version` 不是当前版本时 MUST 返回 409 `version_conflict`。对 `.txt` 或 `.md` 调用 MUST 返回 400 `not_replaceable`，文本材料 MUST 走 `PUT content`。替换失败 MUST 保留旧文件、旧正文和旧版本，MUST NOT 新增版本。学生调用 MUST 返回 403；跨班或不存在 id MUST 返回同形 404。
-
 #### Scenario: 替换成功生成新版本
 
 - **GIVEN** 材料 id=1 为 PDF，`current_version=1`，v1 文件可下载
 - **WHEN** `POST /api/materials/1/file` 上传一份合法 PDF，`base_version=1`
 - **THEN** 响应 200，`current_version=2`，`material_versions` 新增 v2
-- **AND** v1 文件仍可读取，`index_status=pending`
+- **AND** v1 文件仍可下载，`index_status=pending`
 - **AND** ready 后检索命中新 PDF 的正文
 
 #### Scenario: 替换失败保留旧数据
@@ -315,10 +439,23 @@
 - **THEN** 响应 400，`error=type_mismatch`
 - **AND** 旧文件、旧正文、v1 和 `current_version` 都不变
 
+#### Scenario: 跨班替换同形 404
 
-### Requirement: 原文大纲与引用定位
+- **GIVEN** A 班 PDF 材料 id=1，`teacher_b` 属于 B 班
+- **WHEN** `teacher_b` 调用 `POST /api/materials/1/file`
+- **THEN** 响应 404，响应体与不存在的 id 相同
+- **AND** A 班文件、版本和 `current_version` 都不变
 
-材料详情 `GET /api/materials/{id}` MUST 返回 `outline`：Markdown ATX 标题（`#` 至 `######`）的 `level`、`text` 和原文码点 `offset`，按出现顺序排列。检索和问答引用 MUST 携带 `material_id`、`version`、`start`、`end`、`excerpt`，PDF 或 PPT 另带 `page` 或 `slide`；`start` 含、`end` 不含，单位是当前版本正文的 Unicode 码点。前端 MUST 按码点切片并滚动到对应位置高亮，MUST NOT 用切片 id 猜测位置。引用版本小于 `current_version` 时 MUST 显示「原文已更新」和引用当时的 `excerpt`，并提供打开当前版本的入口；范围超出当前正文时 MUST 只显示摘录，MUST NOT 报 500。前端 MUST 显示「切片 n · 第 p 页」或「切片 n · 第 s 张」。
+#### Scenario: 学生不能读版本
+
+- **GIVEN** `student_a1` 已登录，本班材料 id=1 有版本
+- **WHEN** 请求版本列表、版本详情或版本文件
+- **THEN** 每个响应都是 403，`error=forbidden`
+- **AND** 不返回版本正文、文件或修改说明
+
+### Requirement: 原文大纲、引用定位与阅读进度
+
+详情 MUST 返回 outline：ATX 标题的 level/text/offset。引用 MUST 携带 material_id/version/start/end/excerpt，PDF 另带 start_page/end_page，PPT 另带 start_slide/end_slide；start 含、end 不含，单位为当前正文 Unicode 码点。前端 MUST 按码点高亮，不得用切片 id 猜位置。旧版本引用 MUST 显示「原文已更新」和旧 excerpt；越界 MUST 只显示摘录，不得 500。学生 MUST 能记录 {version,position,completed}；version MUST 等于 current_version，否则 409 version_conflict；position MUST 0 至正文长度，越界 400 invalid_position；completed MUST 在进度 ≥95% 或显式标记时为 true；版本变化后 MUST 视为未读；服务端 MUST 只从会话取 user_id，前端滚动停止 2 秒后最多上报一次。
 
 #### Scenario: 大纲与跳转
 
@@ -332,7 +469,21 @@
 - **GIVEN** 正文为「😀😀单调递增」，引用为 `start=2,end=6`
 - **WHEN** 从检索命中打开详情
 - **THEN** 高亮「单调递增」四个字符，不因 emoji 的 UTF-16 长度而偏移
-- **AND** 页面显示切片序号；若为 PDF 则显示页码
+- **AND** 页面显示切片序号；若为 PDF 则显示起止页码
+
+#### Scenario: PDF 引用显示起止页
+
+- **GIVEN** 引用为 `start_page=4,end_page=5,version=2`
+- **WHEN** 前端渲染该引用
+- **THEN** 页面显示「第 4–5 页」
+- **AND** 高亮使用 `start/end` 码点，不把页码当作字符偏移
+
+#### Scenario: PPT 引用显示起止幻灯片
+
+- **GIVEN** 引用为 `start_slide=2,end_slide=3,version=1`
+- **WHEN** 前端渲染该引用
+- **THEN** 页面显示「第 2–3 张」
+- **AND** 响应不含 `start_page`/`end_page`
 
 #### Scenario: 旧版本引用提示
 
@@ -348,16 +499,33 @@
 - **THEN** 页面正常渲染并显示摘录，不高亮，不出现 500
 - **AND** 不修改材料或版本数据
 
-### Requirement: 阅读进度与收藏
-
-学生 MUST 能通过 `PUT /api/materials/{id}/progress` 记录 `{version,position,completed}`；`version` 必须等于 `current_version`，否则 409 `version_conflict`；`position` 为 0 至正文码点长度，越界 400 `invalid_position`；`completed` 原样保存。`GET .../progress` 读取自己的进度；无记录返回默认值，记录版本落后时返回截断到当前长度的 stale 记录，下一次 PUT 覆盖。服务端只从会话取 `user_id`，按 `(user_id,material_id)` 唯一保存；前端滚动停止 2 秒后最多上报一次。学生可通过 `PUT`/`DELETE /api/materials/{id}/favorite` 收藏，并通过 `GET /api/favorites` 查看。教师只看自己的记录；跨班、他人私有或不存在 id 同形 404。
-
 #### Scenario: 阅读位置恢复
 
 - **GIVEN** `student_a1` 打开材料 id=1，正文有 2000 个码点
 - **WHEN** 滚动到 position=1200，停止 2 秒后前端上报，然后关闭并重新打开
-- **THEN** `PUT` 返回 204，`material_reads` 只有一行 `(student_a1, 1)`
-- **AND** 重新打开时滚动到约 1200；2 秒内多次滚动只产生 1 次请求
+- **THEN** `PUT` 返回 204，`material_reads` 只有一行 `(student_a1,1)`
+- **AND** 重新打开时滚动到 position=1200；2 秒内多次滚动只产生 1 次请求
+
+#### Scenario: 完成判定达到 95%
+
+- **GIVEN** 材料正文有 2000 个码点，`current_version=1`
+- **WHEN** 学生上报 `position=1900` 且 `completed=false`
+- **THEN** 服务端保存 `completed=true`
+- **AND** 列表和 `GET /api/recent` 把该材料标为已读
+
+#### Scenario: 显式标记已读完
+
+- **GIVEN** 材料正文有 2000 个码点，学生只读到 position=100
+- **WHEN** 学生显式提交 `completed=true`
+- **THEN** 服务端保存 `completed=true`
+- **AND** 列表和最近阅读显示已读
+
+#### Scenario: 版本变化后未读
+
+- **GIVEN** 学生在 v1 已 `completed=true`
+- **WHEN** 教师保存 v2
+- **THEN** 列表 `read` 变为 `false`，最近阅读不再把该材料标为已读
+- **AND** 学生打开 v2 后重新上报进度
 
 #### Scenario: 用户之间不共享进度
 
@@ -365,13 +533,6 @@
 - **WHEN** `student_a1` 在 id=1 记录 position=1200
 - **THEN** `student_a2` 打开 id=1 时 position 为 0 或自己的记录
 - **AND** `student_a2` 的 PUT 不覆盖 `student_a1` 的行
-
-#### Scenario: 收藏与取消
-
-- **GIVEN** `student_a1` 已登录
-- **WHEN** `PUT` favorite，然后 `GET /api/favorites`，再 `DELETE` favorite
-- **THEN** 第一次返回 204，收藏列表含 id=1，DELETE 后列表为空
-- **AND** 重复 PUT 仍返回 204，不产生重复行
 
 #### Scenario: 客户端伪造 user_id 被忽略
 
@@ -411,9 +572,80 @@
 - **AND** 第二次返回 400 `invalid_position`
 - **AND** `material_reads` 没有新增或更新
 
-### Requirement: 统一错误形状与权限边界
+### Requirement: 最近阅读、已读状态与权限边界
 
-本 change 新增的所有按 id 资源（版本、回收站、阅读进度、收藏、索引状态）MUST 先读出完整行，再校验会话班级和用户归属。跨班、不存在、非法 id，以及已删除材料对普通读接口，MUST 返回完全相同的 404：状态码、`Content-Type`、响应体 `{"error":"not_found"}` 逐字节一致；除 `X-Request-ID`、`Date` 等每请求变化的值外，响应头一致；教师回收站列表和 material restore 是显式例外；已删除材料的版本 restore 返回 404。同班他人的进度和收藏 MUST NOT 通过任何 id 或查询参数读取，接口只使用会话 `user_id`。先校验角色和路由，再按 id 取行：学生调用教师写接口 MUST 一律返回 403，即使 id 跨班或不存在；对教师，跨班、不存在、已删除和非法 id 同形 404。服务端日志 MAY 区分越权与不存在，但响应 MUST NOT 泄露资源是否存在。所有新接口 MUST 忽略请求中的 `class_id` 和 `user_id` 字段。
+`GET /api/recent` MUST 返回当前用户最近阅读最多 5 条，按 `updated_at DESC,id DESC`，只含本班未删除材料；首页 MUST 显示最近阅读并可直接打开。`GET /api/materials` 的 `items.read` MUST 只对当前学生按 `completed` 计算，教师一律 `false`；材料版本变化后 MUST 视为未读。`GET /api/favorites` MUST 只返回本人收藏。新接口 MUST 复用 security-hardening 的 Cookie CSRF/Origin 校验：Cookie 写请求缺失或错误 `X-CSRF-Token` MUST 403 `csrf_invalid`，跨源 Origin MUST 403；Bearer MUST 免 token；未登录 MUST 401。按 id 资源 MUST 先读整行再校验班级和归属；跨班、不存在、已删除、非法 id MUST 返回逐字节相同的 404 `{"error":"not_found"}`；学生调用教师写接口 MUST 一律 403。
+
+#### Scenario: 收藏与取消
+
+- **GIVEN** `student_a1` 已登录
+- **WHEN** `PUT` favorite，然后 `GET /api/favorites`，再 `DELETE` favorite
+- **THEN** 第一次返回 204，收藏列表含 id=1，DELETE 后列表为空
+- **AND** 重复 PUT 仍返回 204，不产生重复行
+
+#### Scenario: 最近阅读按时间倒序最多 5 条
+
+- **GIVEN** 学生最近阅读了 7 份未删除材料，`updated_at` 各不相同
+- **WHEN** 请求 `GET /api/recent`
+- **THEN** 响应 200，items 为 5 条
+- **AND** 按 `updated_at DESC, id DESC` 排列
+- **AND** 不含已删除或跨班材料
+
+#### Scenario: 首页显示最近阅读
+
+- **GIVEN** 学生有至少 1 条阅读记录
+- **WHEN** 打开首页 `/`
+- **THEN** 页面显示最近阅读区块，最多 5 条
+- **AND** 点击条目能打开对应材料详情
+
+#### Scenario: 列表已读与版本变化未读
+
+- **GIVEN** 学生在 v1 已读完材料 id=1，另有一份未读 id=2
+- **WHEN** 请求 `GET /api/materials`
+- **THEN** id=1 的 `read=true`，id=2 的 `read=false`
+- **AND** 教师保存 v2 后再次请求，id=1 的 `read=false`
+
+#### Scenario: 教师列表 read 一律为 false
+
+- **GIVEN** `teacher_a` 与本班学生都能看到材料 id=1
+- **WHEN** 教师请求 `GET /api/materials`
+- **THEN** id=1 的 `read=false`
+- **AND** 不返回学生的 `completed` 或阅读位置
+
+#### Scenario: 最近阅读排除已删除
+
+- **GIVEN** 学生最近阅读过 id=1，教师已删除 id=1
+- **WHEN** 学生请求 `GET /api/recent`
+- **THEN** items 不含 id=1
+- **AND 请求返回 200，不返回 404**
+
+#### Scenario: 新接口未登录返回 401
+
+- **GIVEN** 请求没有会话 Cookie 和 Bearer 令牌
+- **WHEN** 请求 `GET /api/recent`、`GET /api/favorites` 或 `GET /api/materials`
+- **THEN** 每个响应都是 401 `unauthorized`
+- **AND** 响应体不含材料标题、阅读位置或收藏
+
+#### Scenario: Cookie 写请求缺少 CSRF 返回 403
+
+- **GIVEN** 已登录的 Cookie 会话，未携带 `X-CSRF-Token`
+- **WHEN** 调用 `PATCH /api/materials/1`、`PUT /api/materials/1/progress` 或 `DELETE /api/materials/1`
+- **THEN** 每个响应都是 403 `csrf_invalid`
+- **AND** 材料、版本、标签和阅读记录都不变
+
+#### Scenario: 跨源 Origin 返回 403
+
+- **GIVEN** 已登录的 Cookie 会话和有效 `X-CSRF-Token`
+- **WHEN** 写请求带 `Origin: https://evil.example`
+- **THEN** 响应 403 `csrf_invalid`
+- **AND** 业务数据不变
+
+#### Scenario: Bearer 免 CSRF
+
+- **GIVEN** 验收脚本持有 `POST /api/login` 返回的 Bearer 令牌
+- **WHEN** 不带 `X-CSRF-Token` 调用 `PATCH /api/materials/1`
+- **THEN** 请求不因 CSRF 被拒绝
+- **AND** 仍按角色、班级和 `base_version` 规则判定
 
 #### Scenario: 新资源统一 404
 
