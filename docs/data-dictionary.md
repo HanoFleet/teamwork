@@ -110,9 +110,6 @@
 | `index_status` | ENUM('pending','indexing','ready','failed') | NOT NULL DEFAULT 'pending' | 索引状态 | 内部 |
 | `index_error` | VARCHAR(512) | NULL | 失败原因（脱敏） | 内部 |
 | `current_generation` | INT | NOT NULL DEFAULT 0 | 当前检索 generation | 内部 |
-| `index_strategy` | VARCHAR(32) | NOT NULL DEFAULT 'auto' | 当前切分策略 | 内部 |
-| `index_max_len` | INT | NOT NULL DEFAULT 800 | 当前切分最大长度 | 内部 |
-| `index_overlap_ratio` | DECIMAL(4,3) | NOT NULL DEFAULT 0.000 | 当前切分重叠比例 | 内部 |
 | `updated_at` | DATETIME | NOT NULL | 最近一次元数据/状态变更时间 | 内部 |
 | `deleted_at` | DATETIME | NULL | 软删除时间 | 内部 |
 | `created_at` | DATETIME | NOT NULL | 创建时间 | 内部 |
@@ -164,11 +161,8 @@
 | `chunk_text` | MEDIUMTEXT | NOT NULL | 切片正文 | 敏感 |
 | `start_offset` | INT | NOT NULL | 原文码点起点（含） | 内部 |
 | `end_offset` | INT | NOT NULL | 原文码点终点（不含） | 内部 |
-| `start_page` | INT | NULL | 起始页（PDF） | 内部 |
-| `end_page` | INT | NULL | 结束页（PDF） | 内部 |
-| `start_slide` | INT | NULL | 起始幻灯片（PPT） | 内部 |
-| `end_slide` | INT | NULL | 结束幻灯片（PPT） | 内部 |
-| `version` | INT | NOT NULL DEFAULT 1 | 对应材料版本 | 内部 |
+| `start_page` | INT | NULL | 起始页/幻灯片 | 内部 |
+| `end_page` | INT | NULL | 结束页/幻灯片 | 内部 |
 | `generation` | INT | NOT NULL DEFAULT 0 | 索引 generation | 内部 |
 | `index_status` | ENUM('pending','ready','failed') | NOT NULL | 切片状态 | 内部 |
 | `strategy` | VARCHAR(32) | NOT NULL | 切分策略 | 内部 |
@@ -352,105 +346,6 @@
 | `updated_at` | DATETIME | NULL | 最近更新时间 | 内部 |
 
 删除规则：本 change 不提供删除接口；按 key 查询，旧占位行 key 为空不参与技能运行。
-
-## 2.0 规约追加（活动 change，未实现）
-
-以下表/列来自 `2026-12-05-add-*` 六个活动 change，代码尚未实现；迁移必须先扩后迁、保留旧数据，不能改写历史迁移。
-
-### `class_invites`（class-membership）
-
-| 字段 | 类型 | 约束 | 说明 | 敏感 |
-| --- | --- | --- | --- | --- |
-| `id` | BIGINT | PK | 邀请码 id | 内部 |
-| `class_id` | BIGINT | NOT NULL, FK classes, INDEX | 目标班级 | 内部 |
-| `code_hash` | CHAR(64) | NOT NULL, UNIQUE | 8 位随机码的 SHA-256；不存明文 | 敏感 |
-| `created_by` | BIGINT | NOT NULL, FK users | 创建教师 | 内部 |
-| `expires_at` | DATETIME | NOT NULL | 过期时间 | 内部 |
-| `max_uses` | INT | NOT NULL | 使用次数上限 | 内部 |
-| `used_count` | INT | NOT NULL DEFAULT 0 | 已用次数 | 内部 |
-| `revoked_at` | DATETIME | NULL | 撤销时间 | 内部 |
-| `created_at` | DATETIME | NOT NULL | 创建时间 | 内部 |
-
-约束：注册在同一事务内创建用户并递增 `used_count`；撤销/过期/用完统一返回同一种失败，不区分原因。
-
-### `users`（2.0 扩展）
-
-追加 `display_name VARCHAR(120) NULL`、`must_change_password BOOLEAN NOT NULL DEFAULT 0`、`last_login_at DATETIME NULL`、`updated_at DATETIME NOT NULL`。初始口令/重置口令只以 bcrypt 哈希写入 `password_hash`，明文只在响应中出现一次，不入库、不写日志。
-
-### `assistants` / `assistant_tags` / `assistant_skills`（class-assistant）
-
-`assistants` 追加 `avatar VARCHAR(16)`（emoji，1–8 码点）、`greeting VARCHAR(500)`、`style ENUM('concise','detailed','socratic')`、`suggested_questions JSON`（0–5 条）。`system_prompt` 保留但由服务端按风格生成，公开接口不得返回。`assistant_tags(assistant_id,tag_id)` 与 `assistant_skills(assistant_id,skill_key)` 均为联合主键；技能 key 只允许 `summary`、`material_explain`、`quiz_draft`。删除助手级联删除关联行；跨班/禁用助手按同形 404。
-
-### `conversations`（conversational-qa）
-
-| 字段 | 类型 | 约束 | 说明 | 敏感 |
-| --- | --- | --- | --- | --- |
-| `id` | BIGINT | PK | 会话 id | 内部 |
-| `class_id` | BIGINT | NOT NULL, FK classes | 会话班级 | 内部 |
-| `user_id` | BIGINT | NOT NULL, FK users | 创建者；仅本人可见 | 个人信息 |
-| `assistant_id` | BIGINT | NULL, FK assistants | 当前助手，删除时 SET NULL | 内部 |
-| `title` | VARCHAR(100) | NOT NULL | 默认「新会话」 | 个人信息 |
-| `scope_json` | JSON | NULL | `{material_ids?,tag?,unit_id?}` | 内部 |
-| `created_at` / `updated_at` | DATETIME | NOT NULL | 时间 | 内部 |
-
-索引：`(user_id,updated_at)`、`(class_id,updated_at)`。删除会话级联删除消息和反馈。
-
-### `messages`（conversational-qa + qa-insights）
-
-| 字段 | 类型 | 约束 | 说明 | 敏感 |
-| --- | --- | --- | --- | --- |
-| `id` | BIGINT | PK | 消息 id | 内部 |
-| `conversation_id` | BIGINT | NOT NULL, FK conversations ON DELETE CASCADE | 会话 | 内部 |
-| `class_id` / `user_id` | BIGINT | NOT NULL | 班级/会话本人 | 个人信息 |
-| `role` | ENUM('user','assistant') | NOT NULL | 只由服务端写入 | 内部 |
-| `content` | MEDIUMTEXT | NOT NULL | 问题或回答正文 | 敏感 |
-| `citations_json` | JSON | NULL | 依据数组（material_id/version/start/end/excerpt/page/slide） | 内部 |
-| `grounded` | BOOLEAN | NOT NULL DEFAULT 0 | 是否有依据 | 内部 |
-| `citation_status` | ENUM('verified','unverified','none') | NOT NULL | 引用校验结果 | 内部 |
-| `retrieval_query` | VARCHAR(2000) | NULL | 实际检索问题 | 内部 |
-| `rewrite_status` | ENUM('none','rewritten','fallback') | NOT NULL | 追问改写状态 | 内部 |
-| `scope_json` | JSON | NULL | 本条消息范围 | 内部 |
-| `assistant_id` | BIGINT | NULL | 本轮助手快照 | 内部 |
-| `reply_to_message_id` / `superseded_by` | BIGINT | NULL | 重生成关联 | 内部 |
-| `question_normalized` | VARCHAR(512) | NULL | 未命中聚合用规范化问题 | 个人信息 |
-| `question_hash` | CHAR(64) | NULL | 规范化问题的 SHA-256 | 内部 |
-| `created_at` | DATETIME | NOT NULL | 创建时间 | 内部 |
-
-索引：`(conversation_id,id)`、`(class_id,created_at)`、`(class_id,grounded,question_hash)`。`role=assistant` 只能由服务端在流结束后写入；客户端 `system` 消息不得入库。
-
-### `message_feedback`（qa-insights）
-
-`id BIGINT PK`、`message_id BIGINT NOT NULL FK messages ON DELETE CASCADE`、`class_id BIGINT NOT NULL`、`user_id BIGINT NOT NULL`、`rating ENUM('useful','unuseful') NOT NULL`、`created_at/updated_at DATETIME NOT NULL`。唯一键 `(message_id,user_id)`；仅消息所属会话本人可写，教师不可写；反馈不复制消息正文到审计。
-
-### `handouts` / `handout_items`（course-teaching）
-
-`handouts` 追加 `description TEXT NULL`、`position INT NOT NULL DEFAULT 0`、`status ENUM('draft','scheduled','published') NOT NULL DEFAULT 'draft'`、`publish_at DATETIME NULL`、`created_by BIGINT NULL`、`updated_at DATETIME NOT NULL`；索引 `(class_id,status,position)`。`handout_items`：`id`、`unit_id`、`class_id`、`item_type ENUM('material','quiz','assignment')`、`item_id`、`position`、`created_at`；唯一键 `(unit_id,item_type,item_id)`，索引 `(unit_id,position)`。未发布/定时未到的单元对学生按同形 404。
-
-### `assignments` / `assignment_materials` / `submissions` / `grade_results` 扩展（course-teaching）
-
-- `assignments` 追加 `instructions MEDIUMTEXT NULL`、`due_at DATETIME NULL`、`allow_late BOOLEAN NOT NULL DEFAULT 0`、`status ENUM('draft','scheduled','published','closed') NOT NULL DEFAULT 'draft'`、`publish_at DATETIME NULL`、`updated_at DATETIME NOT NULL`；保留既有 `published` 并在迁移中由 `status` 回填。
-- `assignment_materials(assignment_id,material_id,class_id)`：主键 `(assignment_id,material_id)`，索引 `(material_id)`；材料必须同班且未删除。
-- `submissions` 追加 `kind ENUM('text','file') NOT NULL DEFAULT 'text'`、`file_name VARCHAR(255) NULL`、`storage_name VARCHAR(80) NULL`、`byte_size BIGINT NULL`、`sha256 CHAR(64) NULL`、`late BOOLEAN NOT NULL DEFAULT 0`；文件提交时 `body` 可为空字符串，版本追加语义不变。
-- `grade_results` 追加 `score_source ENUM('model','teacher') NOT NULL DEFAULT 'model'`、`revision INT NOT NULL DEFAULT 1`、`task_id CHAR(26) NULL`；唯一键保持 `(submission_id,version)`，教师评语复用 `feedback`。
-
-### `quizzes` / `quiz_questions` / `quiz_attempts` / `wrong_items`（practice-insights）
-
-- `quizzes`：`id`、`class_id`、`title VARCHAR(120)`、`description TEXT`、`status ENUM('draft','published')`、`published_at DATETIME NULL`、`created_by`、`created_at`、`updated_at`；索引 `(class_id,status,published_at)`。
-- `quiz_questions`：`id`、`quiz_id`、`class_id`、`type ENUM('single','multiple','true_false','fill')`、`stem TEXT`、`options JSON`、`answer JSON`、`explanation TEXT`、`source_material_id`、`source_version`、`source_start`、`source_end`、`points INT`、`position INT`；唯一键 `(quiz_id,position)`。答案/解析只给教师和提交后的学生。
-- `quiz_attempts`：`id`、`quiz_id`、`student_id`、`class_id`、`answers JSON`、`score DECIMAL(5,2)`、`detail JSON`、`idempotency_key VARCHAR(128)`、`created_at`；唯一键 `(student_id,quiz_id,idempotency_key)`。
-- `wrong_items`：`id`、`student_id`、`class_id`、`question_id`、`wrong_count`、`correct_streak`、`mastered_at DATETIME NULL`、`last_attempt_at`；唯一键 `(student_id,question_id)`；连续答对两次置 `mastered_at`，答错重置 streak。
-
-### `announcements` / `notifications`（practice-insights）
-
-- `announcements`：`id`、`class_id`、`title VARCHAR(120)`、`body MEDIUMTEXT`、`status ENUM('draft','published')`、`published_at`、`created_by`、`created_at`、`updated_at`；索引 `(class_id,status,published_at)`。
-- `notifications`：`id`、`class_id`、`user_id`、`type ENUM('assignment','grade','quiz','announcement','assignment_due')`、`object_id`、`dedupe_key VARCHAR(191)`、`created_at`、`read_at DATETIME NULL`；唯一键 `(user_id,dedupe_key)`，索引 `(user_id,read_at,created_at)`。通知生成失败不得回滚作业/批改主事务；截止提醒按 dedupe_key 幂等。
-
-### 2.0 通用约束
-
-- 所有新表带 `class_id`（`skills` 除外），写入班级只来自会话；跨班/不存在/他人私有统一同形 404。
-- 会话、消息、反馈、错题、阅读进度、收藏只对本人可见；教师不得读学生原始会话；学情只返回聚合或本人数据。
-- 所有 Cookie 写请求复用 security-hardening 的 CSRF/Origin 校验；Bearer 只给脚本；审计不写正文、提示词、答案或密钥。
-- 删除/导出遵循 `docs/standards/07-data.md` 的副本清单；新表迁移先扩后迁，空库/旧库/重复执行都要验证。
 
 ## 占位表（本 change 不提供业务接口）
 

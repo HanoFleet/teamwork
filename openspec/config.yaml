@@ -1,17 +1,14 @@
 schema: spec-driven
 
 context: |
-  CampusClaw 2.0 小组项目。当前基线是迭代 1/2 加第 8 课异步批改、第 9 课安全加固：
-  登录与 HttpOnly Cookie、JWT Bearer（只保留给脚本）、教师/学生角色、班级隔离、txt/md 上传、
-  关键字/向量/混合检索、可追溯问答、RabbitMQ/outbox/独立 worker 的异步批改、CSRF/审计/安全门禁。
+  CampusClaw 2.0 小组项目。当前基线是迭代 1/2：登录与 HttpOnly Cookie、JWT Bearer（本 change 后只保留给脚本）、
+  教师/学生角色、班级隔离、txt/md 上传、关键字/向量/混合检索、可追溯问答。
   浏览器只访问 Nginx，Nginx 反代 /api 与 /health 到 Go，Go 使用 MySQL 8 与 Qdrant。
   会话是 HttpOnly Cookie，班级只来自服务端会话；跨班、已删除、他人私有和不存在资源都返回同形 404。
-  标准启动方式是 Docker Compose；当前六个服务为 web/api/db/qdrant/rabbitmq/worker，只有 web 映射端口；
-  /live 只报存活，/health 与 /ready 检查依赖。
+  标准启动方式只有 Docker Compose，只有 web 映射端口；/live 只报存活，/health 与 /ready 检查依赖。
   工程规范在 docs/standards/，数据字典在 docs/data-dictionary.md；改代码前必须阅读。
-  foundation、async-grading、安全加固已归档；四技能 Phase3.2 实现已内部签收。
-  2.0 规约已写、代码未实现：material-library、add-conversational-qa、add-class-assistant、add-qa-insights、
-  add-class-membership、add-course-teaching、add-practice-insights 共 7 个活动 change；模块二/三按 capability 拆小。
+  foundation、async-grading、安全加固已归档；四技能Phase3.2实现已内部签收。
+  当前整改活动 change 包括 2026-11-25-prepare-skill-observability；材料库change仍未实现。
   旧实现已打包到 archive/campusclaw-baseline.zip，基线标签 v2.0.0-baseline。
-  既有异步批改通过 RabbitMQ、outbox 和独立 worker 执行；教师优先及逐资源授权不变。
-  Phase3.3 仅 grade/guide/explain 观测；不做超级管理员，不引入 Redis 或对象存储。
+  既有异步批改通过RabbitMQ、outbox和独立worker执行；教师优先及逐资源授权不变。
+  Phase3.3仅grade/guide/explain观测；不做超级管理员，不引入Redis或对象存储。
