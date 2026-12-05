@@ -19,36 +19,6 @@ BASE_SPECS = ROOT / "openspec" / "specs"
 
 # 每个活动 change 的专属检查项。新增 change 时必须在这里登记，避免漏检。
 CHANGE_RULES: dict[str, dict[str, object]] = {
-    "2026-12-05-add-conversational-qa": {
-        "capabilities": ["conversational-qa"],
-        "anchors": ["citations", "delta", "done", "X-Accel-Buffering", "retrieval_query", "material_ids", "unit_id", "202", "400", "403", "404", "503"],
-        "min_tasks": 20,
-    },
-    "2026-12-05-add-class-assistant": {
-        "capabilities": ["class-assistant"],
-        "anchors": ["avatar", "system_prompt", "summary", "material_explain", "quiz_draft", "assistant_id", "skill_observations", "400", "403", "404", "503"],
-        "min_tasks": 20,
-    },
-    "2026-12-05-add-qa-insights": {
-        "capabilities": ["qa-insights"],
-        "anchors": ["message_feedback", "unanswered", "question_hash", "useful", "400", "403", "404", "503"],
-        "min_tasks": 15,
-    },
-    "2026-12-05-add-class-membership": {
-        "capabilities": ["class-membership"],
-        "anchors": ["class_invites", "dry_run", "must_change_password", "SHA-256", "400", "403", "404", "503"],
-        "min_tasks": 15,
-    },
-    "2026-12-05-add-course-teaching": {
-        "capabilities": ["course-teaching"],
-        "anchors": ["handout_items", "late", "task_id", "revision", "version_conflict", "202", "413", "400", "403", "404", "503"],
-        "min_tasks": 20,
-    },
-    "2026-12-05-add-practice-insights": {
-        "capabilities": ["practice-insights"],
-        "anchors": ["quiz_questions", "wrong_items", "notifications", "dashboard", "mastered_at", "400", "403", "404", "503"],
-        "min_tasks": 20,
-    },
     "2026-11-27-retain-mysql-idle-connections": {
         "capabilities": ["platform-foundation"],
         "anchors": ["10", "30", "400", "403", "404", "503"],

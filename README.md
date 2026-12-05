@@ -15,10 +15,7 @@ CampusClaw 把教研材料按班级放进可登录的知识库。教师上传材
 ## 当前状态
 
 - 已归档 change：`2026-10-28-establish-platform-foundation`（7 需求/19 场景）、`2026-11-05-add-async-grading`（10/32/30）、`2026-11-17-harden-security`（6/29/40）。
-- 2.0 活动 change（规约已写，代码未实现）：
-  - 模块一：`openspec/changes/2026-10-14-upgrade-material-library/`（4 capability、26 需求、215 场景、53 任务；历史规模例外）。
-  - 模块二：`2026-12-05-add-conversational-qa`（9/27/25）、`2026-12-05-add-class-assistant`（7/21/24）、`2026-12-05-add-qa-insights`（4/12/20）。
-  - 模块三：`2026-12-05-add-class-membership`（6/23/20）、`2026-12-05-add-course-teaching`（12/53/23）、`2026-12-05-add-practice-insights`（13/45/24）。
+- 活动 change：`openspec/changes/2026-10-14-upgrade-material-library/`（26 条需求、151 个场景、46 条任务），后续材料库，尚未实现。
 - 长期规约：`openspec/specs/` 下的 `platform-foundation`、`auth-upload`、`knowledge-retrieval`、`async-grading`、`security-hardening`。
 - 第 8 课自查映射：[`docs/lesson-08/self-check.md`](docs/lesson-08/self-check.md)；第 9 课逐节对照：[`docs/lesson-09/checklist.md`](docs/lesson-09/checklist.md)。安全报告在 [`reports/security-fix-log.md`](reports/security-fix-log.md)、[`reports/gate-red-green.md`](reports/gate-red-green.md)、[`reports/sec08-experiment.md`](reports/sec08-experiment.md)。
 - 标签：`v2.0.0-baseline`、`v0.1.0-skeleton`、`v2.0.0-stage1-spec`、`async-202`（第 8 课验收）。
@@ -28,7 +25,7 @@ CampusClaw 把教研材料按班级放进可登录的知识库。教师上传材
 | 步骤 | 交付物 | 当前状态 |
 | --- | --- | --- |
 | 1 建仓库 | README、`.gitignore`、LICENSE、`.env.example`、协作约定 | 已完成 |
-| 2 定规约 | foundation、async-grading、security-hardening（已归档）+ 2.0 七个活动 change（规约已写，代码未实现） | 已完成（规约） |
+| 2 定规约 | foundation、async-grading、security-hardening 四份文件（已归档）+ material-library 四份文件（活动） | 已完成 |
 | 3 立规范 | 八类规范、常驻规则、技能、`make check` 门禁 | 已完成 |
 | 4 落骨架 | Compose 一条命令、`/live`/`/health`、JSON 日志、优雅停机、`v0.1.0-skeleton` | 已完成 |
 
@@ -105,8 +102,8 @@ cd frontend/e2e && npx playwright test   # /assignments 提交并轮询
 | --- | --- |
 | [`proposal.md`](openspec/changes/2026-10-14-upgrade-material-library/proposal.md) | 材料库、多格式、版本、回收站、阅读进度 |
 | [`design.md`](openspec/changes/2026-10-14-upgrade-material-library/design.md) | 迁移、抽取、先建后换、版本冲突、原文坐标 |
-| [`specs/`](openspec/changes/2026-10-14-upgrade-material-library/specs/) | 26 条需求、215 个场景 |
-| [`tasks.md`](openspec/changes/2026-10-14-upgrade-material-library/tasks.md) | 53 条任务，尚未勾选 |
+| [`specs/`](openspec/changes/2026-10-14-upgrade-material-library/specs/) | 26 条需求、151 个场景 |
+| [`tasks.md`](openspec/changes/2026-10-14-upgrade-material-library/tasks.md) | 46 条任务，尚未勾选 |
 
 ## 接口与语义
 
