@@ -79,3 +79,7 @@ CampusClaw面向中小学教师，帮助教师管理班级资料与作业，解�
 - **演示录屏（2分56秒）：** 按上述顺序展示验证命令及结果、先红后绿证据，再登录学生账号，演示作业提交、异步批改、成绩反馈及班级知识库检索。视频下载地址见报告首页。
 
 ## 6 复盘
+
+代价最大的一次返工：outbox 投递器锁住批改入队。第 8 课的 [投递器](backend/internal/outbox/dispatcher.go)（`8ccf9b5`）在默认 REPEATABLE READ 事务里用 `FOR UPDATE SKIP LOCKED` 取一批消息，再在同一个事务里等 RabbitMQ 确认。这段时间 MySQL 在主键上保持间隙锁，批改接口新写的 outbox 行只能排队。规范里有单次 100 ms 的要求，但第 8 课的脚本只断言 20 次请求 P95 < 500 ms，所以这个问题没有暴露。到第 9 课复测逐条看样本，才出现 179.6、253.7、349.7 ms 的慢请求。定位时给每次请求加了 request_id，再对照 MySQL `performance_schema`：317.6 ms 那次请求里，有 273.2 ms 在等 outbox 插入，`data_lock_waits` 抓到主键 supremum 上的排他锁。修复 [7ff205c](https://github.com/HanoFleet/teamwork/commit/7ff205cdf04b9f06a25724b4809c765915611200) 只改一行，把投递事务设为 READ COMMITTED。同一套 2 轮 × 20 次对照下，outbox 锁等待从 27/6 次降到 0/0，单次最大值从 317.6/109.2 ms 降到 122.1/77.6 ms，P95 从 89.6/50.7 ms 降到 64.5/50.5 ms。剩下那次 122.1 ms 落在 COMMIT 刷盘上，不再是锁等待。
+
+代价是已经归档的第 9 课重新打开：新开 change `2026-11-18-fix-lesson9-retest`，修了两轮才经 [PR #2](https://github.com/HanoFleet/teamwork/pull/2) 合入。100 ms 仍有一次超限，又另开 `2026-11-18-observe-enqueue-latency`，把它改成逐样本警告，保留 P95 < 500 ms 硬门槛。教训有两条：持有行锁的事务里不要等外部系统；性能验收要保留逐请求样本，不能只看 P95。前后对照见 [复测结论](reports/lesson9-20261118/retest-02/fix-round/round-02/复测结论.md)、[对照汇总](reports/lesson9-20261118/retest-02/fix-round/round-02/controlled-comparison/summary.json) 和 [慢请求归因](reports/lesson9-20261118/retest-02/fix-round/round-02/performance-analysis.json)。
