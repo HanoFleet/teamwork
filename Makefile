@@ -12,9 +12,11 @@ logs:
 PYTHON ?= python
 
 check:
+	-git rev-parse --is-shallow-repository; ls -la .git; id
 	$(PYTHON) scripts/phase23/gates.py check
 
 check-security:
+	-git rev-parse --is-shallow-repository; ls -la .git; cat .git/shallow; git config --show-origin --list | grep -v extraheader; env | grep -i '^git'
 	$(PYTHON) scripts/phase23/gates.py security
 
 check-security-assets:

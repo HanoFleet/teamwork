@@ -19,7 +19,7 @@ def main():
         start=time.monotonic();p=subprocess.run(cmd,cwd=cwd,env=env,capture_output=True,timeout=900);data=p.stdout+p.stderr
         for k,v in load_env().items():
             if len(v)>12 and any(x in k for x in ['PASSWORD','SECRET','API_KEY','RABBITMQ_URL']):data=data.replace(v.encode(),b'<redacted>')
-        (folder/(name+'.log')).write_bytes(data);rows.append(dict(name=name,category=category,command=cmd,exit_code=p.returncode,seconds=round(time.monotonic()-start,3),log=name+'.log'));print(name,p.returncode,flush=True)
+        (folder/(name+'.log')).write_bytes(data);rows.append(dict(name=name,category=category,command=cmd,exit_code=p.returncode,seconds=round(time.monotonic()-start,3),log=name+'.log'));print(name,p.returncode,flush=True);sh=ROOT/'.git'/'shallow';print('DIAG',name,subprocess.run(['git','rev-parse','--is-shallow-repository'],cwd=ROOT,capture_output=True).stdout.decode().strip(),sh.exists() and (sh.stat().st_mtime,sh.stat().st_uid,sh.read_text()[:300]),flush=True)
         (folder/'results.json').write_text(json.dumps(dict(kind=kind,sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),application_sha=state()['sha'],source_sha256=source_hashes,steps=rows,passed=False),indent=2),encoding='utf-8')
         if p.returncode:raise SystemExit(p.returncode)
     py=sys.executable
@@ -40,7 +40,7 @@ def main():
     step('nonce',[py,'scripts/phase23/nonce_cases.py',label+'-nonce'],category='HTTP/DB/concurrency')
     step('browser',[py,'scripts/phase23/browser.py',label+'-browser'],category='browser')
     if kind=='security':
-        manifest=assets.main(TMP/label)
+        manifest=assets.main(TMP/label);print('DIAG after assets.main',subprocess.run(['git','rev-parse','--is-shallow-repository'],cwd=ROOT,capture_output=True).stdout.decode().strip(),flush=True)
         step('assets-audit',[py,'scripts/security_gate.py','--assets-only','--manifest',str(manifest)],category='assets/live-audit')
     result=json.loads((folder/'results.json').read_text());result['passed']=True;(folder/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps(dict(gate=kind,exit_code=0,evidence=str(folder))))
 if __name__=='__main__':main()
