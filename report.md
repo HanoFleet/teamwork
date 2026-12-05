@@ -7,12 +7,12 @@
   - 韩雅慧：系统开发
     - 集中提交在： `backend/`、`frontend/src/` 和 `scripts/`
   - 禹霖：项目验收与测试
-    - 集中提交在：
+    - 集中提交在： `reports/`、`qa/lesson9/`、`tests/` 和 `report.md`
 - 仓库地址：[HanoFleet/teamwork: CampusClaw 的独立副本，后续优化与扩展只提交到这里。](https://github.com/HanoFleet/teamwork)
-- 演示视频下载地址： https://pan.baidu.com/s/1wMlfMb_dmNbU8zj0kMFEww?pwd=xsx3
+- 演示视频下载地址： https://pan.baidu.com/s/1wMlfMb_dmNbU8zj0kMFEww?pwd=xsx3 
 - 使用的Harness：OpenAI Codex（GPT-6.2 Sol）、Cursor（Claude）
 - 支撑记录目录：reports/（评审记录、三查记录、压测记录）
-- 提交日期：12.2
+- 提交日期：12.5
 
 ## 1 一句话介绍
 
@@ -50,7 +50,7 @@ CampusClaw面向中小学教师，帮助教师管理班级资料与作业，解�
   | 公共函数 | 空白正文、评分范围和重试退避                                 | **脚本** [评分与空白输入单测](backend/internal/grading/score_test.go) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/backend/internal/grading/score_test.go) ＋ [退避单测](backend/internal/grading/state_test.go) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/backend/internal/grading/state_test.go) ＋ [语句覆盖率测量](reports/test-runs/grading-retrieval-coverage.log) |
   | 错误处理 | worker 中断或消息代理不可用时，任务能否恢复、补投或进入失败终态 | **脚本**用 [异步故障用例](scripts/async_test.py) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/scripts/async_test.py) 停启依赖，断言任务状态、补投与结果 |
   | 安全     | 越权、注入、密钥和依赖风险能否被识别                         | **脚本**核对 [安全反例](apitest/cases/security/README.md) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/apitest/cases/security/README.md) 与 [密钥扫描单测](tests/security/test_secret_scan.py) · [GitHub](https://github.com/HanoFleet/teamwork/blob/b87ca3322e1c653cfd87fa5cb61dbba10d4d41ac/tests/security/test_secret_scan.py)，以 [Makefile](Makefile) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/Makefile) 的 `make check-security` 执行安全检查 |
-  | 性能     | 查询耗时、N+1、并发入队延迟与查询吞吐                        | **脚本** [MySQL 执行计划](reports/test-runs/mysql-query-plans.log) ＋ [入队 P95 阈值](scripts/async_test.py) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/scripts/async_test.py) ＋ [吞吐压测](scripts/bench/run.py) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/scripts/bench/run.py)，**源码走查** [批量查询路径](backend/internal/retrieval/service.go) · [GitHub 基线](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/backend/internal/retrieval/service.go#L256) |
+  | 性能     | 查询耗时、N+1、并发入队延迟与查询吞吐                        | **脚本** [MySQL 执行计划](reports/test-runs/mysql-query-plans.log) ＋ [入队 P95 阈值](scripts/async_test.py) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/scripts/async_test.py) ＋ [吞吐压测](scripts/bench/run.py) · [GitHub](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/scripts/bench/run.py)，**源码走查** [批量查询路径](reports/testing-evidence-index.md#七类核查) · [GitHub 基线](https://github.com/HanoFleet/teamwork/blob/ca46b1c417a54b1c036e5aee080f7a605ad76542/reports/testing-evidence-index.md) |
 
 ## 3 审核记录
 
@@ -75,11 +75,10 @@ CampusClaw面向中小学教师，帮助教师管理班级资料与作业，解�
 ## 5 门禁与演示
 
 - **验证命令：**`make check`（退出码0，API用例全绿）；`make check-security`（退出码0，npm审计高危、严重漏洞均为0，Go依赖审计无漏洞）；Go定向回归（`TestHealthRejectionOmitsRequestSecrets`、`TestSameClassPeerCannotEnterGradingTransaction`均通过）；真MySQL集成测试（`TestRealObservationTransactions`、`TestRealTeacherOverrideTransactions`均通过，验证并发写入与事务回滚）。先红后绿的完整证据在`reports/lesson11/security/`。MySQL并发测试首次参数传递错误，修正后重试通过。
-- **录屏证据（2026-12-03）：** [常规门禁终端](reports/remediation-batch02/recording-20261203-144554-142/make-check.console.log) · [安全门禁终端](reports/remediation-batch02/recording-20261203-144554-142/make-check-security.console.log) · [首次并发参数错误](reports/remediation-batch02/recording-20261203-144554-142/mysql-concurrency.console.log) · [并发重试通过](reports/remediation-batch02/recording-20261203-144554-142/mysql-concurrency-retry.console.log) · [教师改分回滚](reports/remediation-batch02/recording-20261203-144554-142/mysql-rollback.console.log) · [常规门禁收据](reports/remediation-batch02/recording-20261203-144554-142/gate-check-1796280546893708100/results.json) · [安全门禁收据](reports/remediation-batch02/recording-20261203-144554-142/gate-security-1796281593544830000/results.json) · [依赖审计摘录](reports/remediation-batch02/recording-20261203-144554-142/gate-security-1796281593544830000/dependency-audit.log) · [录屏证据来源及配置说明](reports/remediation-batch02/recording-20261203-144554-142/README.md)。安全门禁使用基线 `ca46b1c` 上带本地扫描例外改动的工作树。
 - **演示录屏（2分56秒）：** 按上述顺序展示验证命令及结果、先红后绿证据，再登录学生账号，演示作业提交、异步批改、成绩反馈及班级知识库检索。视频下载地址见报告首页。
 
 ## 6 复盘
 
-代价最大的一次返工：outbox 投递器锁住批改入队。第 8 课的 [投递器](backend/internal/outbox/dispatcher.go)（`8ccf9b5`）在默认 REPEATABLE READ 事务里用 `FOR UPDATE SKIP LOCKED` 取一批消息，再在同一个事务里等 RabbitMQ 确认。这段时间 MySQL 在主键上保持间隙锁，批改接口新写的 outbox 行只能排队。规范里有单次 100 ms 的要求，但第 8 课的脚本只断言 20 次请求 P95 < 500 ms，所以这个问题没有暴露。到第 9 课复测逐条看样本，才出现 179.6、253.7、349.7 ms 的慢请求。定位时给每次请求加了 request_id，再对照 MySQL `performance_schema`：317.6 ms 那次请求里，有 273.2 ms 在等 outbox 插入，`data_lock_waits` 抓到主键 supremum 上的排他锁。修复 [7ff205c](https://github.com/HanoFleet/teamwork/commit/7ff205cdf04b9f06a25724b4809c765915611200) 只改一行，把投递事务设为 READ COMMITTED。同一套 2 轮 × 20 次对照下，outbox 锁等待从 27/6 次降到 0/0，单次最大值从 317.6/109.2 ms 降到 122.1/77.6 ms，P95 从 89.6/50.7 ms 降到 64.5/50.5 ms。剩下那次 122.1 ms 落在 COMMIT 刷盘上，不再是锁等待。
+- 代价最大的一次返工：outbox 投递器锁住批改入队。第 8 课的 [投递器](backend/internal/outbox/dispatcher.go)（`8ccf9b5`）在默认 REPEATABLE READ 事务里用 `FOR UPDATE SKIP LOCKED` 取一批消息，再在同一个事务里等 RabbitMQ 确认。这段时间 MySQL 在主键上保持间隙锁，批改接口新写的 outbox 行只能排队。规范里有单次 100 ms 的要求，但第 8 课的脚本只断言 20 次请求 P95 < 500 ms，所以这个问题没有暴露。到第 9 课复测逐条看样本，才出现 179.6、253.7、349.7 ms 的慢请求。定位时给每次请求加了 request_id，再对照 MySQL `performance_schema`：317.6 ms 那次请求里，有 273.2 ms 在等 outbox 插入，`data_lock_waits` 抓到主键 supremum 上的排他锁。修复 [7ff205c](https://github.com/HanoFleet/teamwork/commit/7ff205cdf04b9f06a25724b4809c765915611200) 只改一行，把投递事务设为 READ COMMITTED。同一套 2 轮 × 20 次对照下，outbox 锁等待从 27/6 次降到 0/0，单次最大值从 317.6/109.2 ms 降到 122.1/77.6 ms，P95 从 89.6/50.7 ms 降到 64.5/50.5 ms。剩下那次 122.1 ms 落在 COMMIT 刷盘上，不再是锁等待。
 
-代价是已经归档的第 9 课重新打开：新开 change `2026-11-18-fix-lesson9-retest`，修了两轮才经 [PR #2](https://github.com/HanoFleet/teamwork/pull/2) 合入。100 ms 仍有一次超限，又另开 `2026-11-18-observe-enqueue-latency`，把它改成逐样本警告，保留 P95 < 500 ms 硬门槛。教训有两条：持有行锁的事务里不要等外部系统；性能验收要保留逐请求样本，不能只看 P95。前后对照见 [复测结论](reports/lesson9-20261118/retest-02/fix-round/round-02/复测结论.md)、[对照汇总](reports/lesson9-20261118/retest-02/fix-round/round-02/controlled-comparison/summary.json) 和 [慢请求归因](reports/lesson9-20261118/retest-02/fix-round/round-02/performance-analysis.json)。
+- 代价是已经归档的第 9 课重新打开：新开 change `2026-11-18-fix-lesson9-retest`，修了两轮才经 [PR #2](https://github.com/HanoFleet/teamwork/pull/2) 合入。100 ms 仍有一次超限，又另开 `2026-11-18-observe-enqueue-latency`，把它改成逐样本警告，保留 P95 < 500 ms 硬门槛。教训有两条：持有行锁的事务里不要等外部系统；性能验收要保留逐请求样本，不能只看 P95。前后对照见 [复测结论](reports/lesson9-20261118/retest-02/fix-round/round-02/复测结论.md)、[对照汇总](reports/lesson9-20261118/retest-02/fix-round/round-02/controlled-comparison/summary.json) 和 [慢请求归因](reports/lesson9-20261118/retest-02/fix-round/round-02/performance-analysis.json)。
