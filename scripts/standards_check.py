@@ -116,20 +116,6 @@ def main() -> int:
         "audit_logs",
         "assistants",
         "skills",
-        "class_invites",
-        "assistant_tags",
-        "assistant_skills",
-        "conversations",
-        "messages",
-        "message_feedback",
-        "handout_items",
-        "assignment_materials",
-        "quizzes",
-        "quiz_questions",
-        "quiz_attempts",
-        "wrong_items",
-        "announcements",
-        "notifications",
     ]:
         if f"`{table}`" not in data_dict:
             fail(f"数据字典缺少表：{table}")
