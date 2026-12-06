@@ -1,6 +1,6 @@
 # Tasks
 
-A 段本地核验依据见 [交付报告](../../../reports/remediation-batch03/phase-3.4/phase-report.md) 和 [场景矩阵](../../../reports/remediation-batch03/phase-3.4/scenario-matrix.json)。候选制品部署源码为 `1c2b019`。B/C 的待办及证据缺口见 [交接清单](../../../reports/remediation-batch03/phase-3.4/pending-bc.md)。
+A 段与全量交付核验依据见 [66 项整改验收](../../../reports/lesson11/acceptance/README.md)、[整改状态摘录](../../../reports/lesson11/acceptance/delivery-status.json) 与 [测试证据索引](../../../reports/testing-evidence-index.md)（原始本机 `phase-3.4` 中间批次输出不入库）。候选制品部署源码为 `1c2b019`。
 
 ## 0. A段本地技术准备与实现
 - [x] A1 审定完整合同、D01–D09的分段原则和范围，仅为A段取得明确启动授权后注册确切四文件及结构规则。B/C具体目标、权限、凭据、机器及冻结可以仍待定并登记NOT_AUTHORIZED，不作为A注册/实施前置。verify: 用户对A及分段原则的批准、SHA差异、strict与两个结构检查0；B/C未授权动作保持禁止。
