@@ -3,16 +3,16 @@ description: R064/R065 七类核查方法与证据边界
 alwaysApply: true
 ---
 
-# 七类核查
+# AI 生成代码七类核查清单
 
 | 类别 | 规则来源 | 脚本资产 | 方法 |
-|---|---|---|---|
-| 接口入口 | 02-backend;03-security | scripts/layer_check.py; scripts/verify.py | AI核对显式方法/角色与handler；脚本检查分层；人工审逐资源权限 |
-| 业务逻辑 | 02-backend;06-ai | backend/internal/grading/*_test.go | AI核对事务/幂等与四技能；脚本跑并发与迟到结果；人工审规约边界 |
-| 数据库 | 07-data;02-backend | backend/internal/db/db.go | AI核对参数绑定及唯一键；脚本后续SHOW CREATE/回滚；人工审迁移与隔离 |
-| 公共函数 | 02-backend;04-testing | backend/internal/auth/*_test.go | AI核对输入边界/副作用；脚本运行包单测；人工审复用契约 |
-| 错误处理 | 02-backend;05-ops | scripts/verify.py | AI核对固定错误码及无敏感信息；脚本比较404同形；人工查失败日志 |
-| 安全 | 03-security | scripts/secret_scan.py; scripts/security_test.py | AI核对默认拒绝；脚本真实反例；人工查凭据处置 |
-| 性能 | 05-ops;04-testing | scripts/qa/lesson9/performance_probe.py | AI核对超时与事务锁；脚本现有入队采样；人工审三接口同参两轮归因 |
+| --- | --- | --- | --- |
+| 接口入口 | `docs/standards/02-backend.md`、`03-security.md` | `apitest/cases/`、`backend/internal/httpapi/security_validation_test.go`、`phase32_auth_test.go`、`scripts/layer_check.py` | AI 核对显式方法/角色与 handler；脚本检查分层并断言 400/401/同形 404；人工审逐资源权限 |
+| 业务逻辑 | `docs/standards/02-backend.md`、`06-ai.md` | `backend/internal/grading/state_test.go`、`override_integration_test.go`、`scripts/async_test.py` | AI 自审对照 `openspec/specs/` 与四技能规约；脚本跑状态机、幂等与迟到结果覆写；人工审业务语义边界 |
+| 数据库 | `docs/standards/07-data.md`、`02-backend.md` | `backend/internal/db/phase32_migration_integration_test.go`、`backend/internal/audit/observation_integration_test.go`、`reports/test-runs/mysql-query-plans.log` | AI 核对参数绑定及唯一键；脚本跑真库迁移校验、事务回滚、并发锁与执行计划；人工审隔离边界 |
+| 公共函数 | `docs/standards/02-backend.md`、`04-testing.md` | `backend/internal/grading/score_test.go`、`state_test.go`、`backend/internal/retrieval/rrf_test.go`、`backend/internal/auth/jwt_test.go` | AI 核对输入边界/空值/副作用；脚本运行包单测并测算语句覆盖率；人工审复用契约 |
+| 错误处理 | `docs/standards/02-backend.md`、`05-ops.md` | `scripts/async_test.py`、`scripts/verify.py`、`backend/internal/httpapi/foundation_contract_test.go` | AI 核对固定错误码及脱敏无敏感信息；脚本注入依赖停启故障并比较 404 同形；人工查失败日志 |
+| 安全 | `docs/standards/03-security.md` | `scripts/secret_scan.py`、`tests/security/test_secret_scan.py`、`scripts/security_test.py`、`Makefile`（`make check-security`） | AI 核对默认拒绝；脚本跑 SQLi/XSS/CSRF 反例、密钥扫描与 npm/Go 依赖审计；人工查凭据与例外处置 |
+| 性能 | `docs/standards/05-ops.md`、`04-testing.md` | `scripts/bench/run.py`、`scripts/async_test.py`、`backend/internal/db/idle_pool_integration_test.go`、`reports/bench.md` | AI 核对超时与事务锁；脚本跑入队 P95 阈值与三接口同参压测对照；人工审瓶颈归因与改进前后端差异 |
 
-每次评审记录发现、依据、建议、判定四字段；AI自审、脚本检查与真人确认分别署明。公共函数查输入边界/空值/副作用和调用契约；性能查超时/锁/资源上限及同参样本，未执行标NOT_VERIFIED。仅有脚本路径不代表检查通过。不得将AI自审当作真人独立交叉验收。
+每次评审记录「用什么手段查 / 查了什么 / 判据 / 结果」四字段；AI 自审、脚本检查与真人确认分别署明。公共函数查输入边界/空值/副作用和调用契约；性能查超时/锁/资源上限及同参样本，未执行标 `NOT_VERIFIED`。仅有脚本路径不代表检查通过。不得将 AI 自审当作真人独立交叉验收。

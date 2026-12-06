@@ -15,3 +15,8 @@
 - 窄屏作业链路和跨班隔离用例在全量运行中通过。该结果与两项失败一并保留，全量套件结论为失败。
 
 [同一提交的 GitHub Actions](https://github.com/HanoFleet/teamwork/actions/runs/47255382607) 是另一次运行。上表只记录这次本地干净克隆实测。
+
+## 后续修复状态（2026-12-05 至 2026-12-06）
+
+- 上述 `91ab837` 暴露的两项问题已于 2026-12-05 修复并合入 `main`：提交 `82c4371`（合并 `dd4c29f`）将浏览器用例改为串行并修正会话过期 401 模拟逻辑；提交 `6912cee`（合并 `a9623f7`）关闭 Playwright 自动采集 git 信息以避免 PR 环境下触发浅克隆。
+- 修复后 `main`（`b8e6610`）上的 [GitHub Actions run 47636574335](https://github.com/HanoFleet/teamwork/actions/runs/47636574335) 中 `check`、`grade`、`verify`（含全量 Playwright 套件）、`delivery-candidate` 四个 job 全部通过。

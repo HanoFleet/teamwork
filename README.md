@@ -1,194 +1,119 @@
-# CampusClaw 2.0 · 小组项目仓库
+# CampusClaw · 小组课程项目仓库
 
-> **当前提交重点：第 7 课骨架 + 第 8 课异步批改（已归档）+ 第 9 课安全加固（已归档）。** 第一眼入口是 [`SPEC.md`](SPEC.md)。Compose 六服务可启动；第 8 课异步判据、第 9 课 CSRF/配置权限/审计/SQLi-XSS-CSRF 反例和 SEC-08 实验均已通过本地、隔离验收和 CI。证据见 [`reports/`](reports/)。材料库是后续 change。
+> **当前状态：已完成第 7–11 课全部主线交付与最终报告。** 项目报告见 [`report.md`](report.md)，规约入口见 [`SPEC.md`](SPEC.md)，支撑证据见 [`reports/`](reports/) 与 [`tests/evidence/`](tests/evidence/)。Compose 六服务一键启动；`make check`、`make check-security`、`make grade`、`verify` 与 `delivery-candidate` 在 CI 上全绿，且 `main` 分支保护已生效。早期非课件要求的 2.0 三大扩展模块规划已移出最终规约范围。
 
-CampusClaw 把教研材料按班级放进可登录的知识库。教师上传材料，本班学生只读；正文切成切片后，本班可以用关键字、向量或混合检索，命中能回到原文；没有依据时不生成回答。
+CampusClaw 面向中小学教学场景：教师管理本班教研材料、查验批改审计并通过接口复核改分；学生按班级隔离检索和提问本班资料（无依据时不编造回答），提交作业后由后台异步批改并返回分数与评语。
 
 ## 小组与角色
 
-| 姓名 | 角色 | 阶段一交付 |
-| --- | --- | --- |
-| 李斯坦 | 角色一：制定规约 | 规约、八类规范、可运行骨架、验收证据 |
-| 韩雅慧 | 角色二：开发系统 | 第 8 课异步批改、第 9 课安全加固实现；后续材料库 |
-| 禹霖 | 角色三：项目验收 | 第 8 课安全报告、第 9 课复评；逐条验收并写 `docs/verification.md` |
+| 姓名 | Git 账号 | 角色 | 主要交付 |
+| --- | --- | --- | --- |
+| 李斯坦 | `李斯坦` | 角色一：制定规约 | OpenSpec 规约、八类工程规范、常驻规则与技能、可运行骨架、CI 镜像扫描修复 |
+| 韩雅慧 | `韩雅慧` / `HanoFleet` | 角色二：开发系统 | 异步批改、安全加固与依赖清零、Playwright 修复、分支合并与主干保护维护 |
+| 禹霖 | `Kugeln` | 角色三：项目验收与测试 | 安全自查与复测、四技能与观测/压测/H5 验收、干净克隆实测、`reports/` 与 `report.md` |
 
-## 当前状态
+## 当前交付总览
 
-- 已归档 change：`2026-10-28-establish-platform-foundation`（7 需求/19 场景）、`2026-11-05-add-async-grading`（10/32/30）、`2026-11-17-harden-security`（6/29/40）。
-- 活动 change：`openspec/changes/2026-10-14-upgrade-material-library/`（26 条需求、151 个场景、46 条任务），后续材料库，尚未实现。
-- 长期规约：`openspec/specs/` 下的 `platform-foundation`、`auth-upload`、`knowledge-retrieval`、`async-grading`、`security-hardening`。
-- 第 8 课自查映射：[`docs/lesson-08/self-check.md`](docs/lesson-08/self-check.md)；第 9 课逐节对照：[`docs/lesson-09/checklist.md`](docs/lesson-09/checklist.md)。安全报告在 [`reports/security-fix-log.md`](reports/security-fix-log.md)、[`reports/gate-red-green.md`](reports/gate-red-green.md)、[`reports/sec08-experiment.md`](reports/sec08-experiment.md)。
-- 标签：`v2.0.0-baseline`、`v0.1.0-skeleton`、`v2.0.0-stage1-spec`、`async-202`（第 8 课验收）。
+- **长期生效规约**（`openspec/specs/`）：`auth-upload`、`knowledge-retrieval`、`platform-foundation`、`async-grading`、`security-hardening`。
+- **已归档 change**（`openspec/changes/archive/`）：迭代 1 登录与上传、迭代 2 可追溯检索、第 7 课骨架、第 8 课异步批改（`async-202`）、第 9 课安全加固及两轮复测整改。
+- **第 10 课增量与整改 change**（`openspec/changes/`）：门禁收口、一次性 CSRF、解题引导/错题讲解/教师改分/跨班检索四技能行为、技能观测、交付流水线、H5 适配、MySQL 空闲连接池优化。
+- **核心报告与证据**：最终项目报告 [`report.md`](report.md)、七类核查清单 [`.cursor/rules/remediation-review.mdc`](.cursor/rules/remediation-review.mdc)（与 [`AGENTS.md`](AGENTS.md) 同源）、审核记录 [`reports/review-01.md`](reports/review-01.md) 至 [`reports/review-07-lesson11.md`](reports/review-07-lesson11.md)、高风险三查 [`reports/risk-concurrency.md`](reports/risk-concurrency.md) / [`risk-transaction.md`](reports/risk-transaction.md) / [`risk-authz.md`](reports/risk-authz.md)、压测对比 [`reports/bench.md`](reports/bench.md)、使用者反馈 [`reports/feedback.md`](reports/feedback.md)、安全先红后绿 [`reports/gate-red-green.md`](reports/gate-red-green.md)。
+- **标签**：`v2.0.0-baseline`、`v0.1.0-skeleton`、`v2.0.0-stage1-spec`、`async-202`。
 
 ## 项目启动四步
 
 | 步骤 | 交付物 | 当前状态 |
 | --- | --- | --- |
-| 1 建仓库 | README、`.gitignore`、LICENSE、`.env.example`、协作约定 | 已完成 |
-| 2 定规约 | foundation、async-grading、security-hardening 四份文件（已归档）+ material-library 四份文件（活动） | 已完成 |
-| 3 立规范 | 八类规范、常驻规则、技能、`make check` 门禁 | 已完成 |
-| 4 落骨架 | Compose 一条命令、`/live`/`/health`、JSON 日志、优雅停机、`v0.1.0-skeleton` | 已完成 |
+| 1 建仓库 | README、`.gitignore`、LICENSE、`.env.example`、协作约定、`main` 分支保护 | 已完成 |
+| 2 定规约 | `openspec/specs/` 长期规约与各课次四文件变更（已收口为纯课件范围） | 已完成 |
+| 3 立规范 | 八类规范、常驻规则（含七类核查清单）、技能、`make check` / `make check-security` 门禁 | 已完成 |
+| 4 落骨架 | Compose 六服务一条命令、`/live`/`/health`、JSON 日志、优雅停机、`v0.1.0-skeleton` | 已完成 |
 
 ## 快速启动
 
 ```bash
 cp .env.example .env
-# 填写 SESSION_SECRET、MYSQL_ROOT_PASSWORD、DB_PASSWORD 和三个 SEED_*_PASSWORD
+# 填写 SESSION_SECRET、MYSQL_ROOT_PASSWORD、DB_PASSWORD、三个 SEED_*_PASSWORD
+# 以及 RABBITMQ_DEFAULT_PASS 和 RABBITMQ_URL（与 broker 口令一致）
 # APP_VERSION 默认 v2.0.0-skeleton，SHUTDOWN_TIMEOUT_SECONDS 默认 10
 docker compose up --build -d --wait
 curl -fsS http://localhost:8080/live
 curl -fsS http://localhost:8080/health
 ```
 
-- 登录页：`http://localhost:8080/`
-- `/live`：存活，不查依赖。
-- `/health`：就绪，检查 MySQL、Qdrant、嵌入配置；依赖不可用返回 503。
-- `/ready`：`/health` 的别名。
-- 只有 web 映射宿主端口；db、qdrant、api、rabbitmq、worker 不对外。
-- 教师任务审计页：`/task-audit`，从「任务审计」进入。
-- 作业页：`http://localhost:8080/assignments`（学生提交后轮询批改状态）。
-- `.env` 还需填写 `RABBITMQ_DEFAULT_PASS` 和 `RABBITMQ_URL`（与 broker 口令一致）。
+- 登录页：`http://localhost:8080/login`（预置账号：`teacher_a`、`student_a1`、`student_b1`）
+- 材料与本班检索页：`http://localhost:8080/materials`
+- 知识问答页：`http://localhost:8080/ask`
+- 学生作业与异步批改页：`http://localhost:8080/assignments`
+- 教师任务审计页：`http://localhost:8080/task-audit`
+- `/live`：存活检查，不查依赖；`/health`（别名 `/ready`）：就绪检查，核对 MySQL、Qdrant、嵌入配置，不可用返回 503。
+- 只有 `web` 映射宿主端口；`db`、`qdrant`、`api`、`rabbitmq`、`worker` 均不对外暴露。
+- 可观测性栈（Prometheus / Grafana / Alertmanager / 内部 Webhook 接收器）使用组合启动，见 [`monitoring/README.md`](monitoring/README.md)。
 
-## 门禁
+## 门禁与 CI
 
 ```bash
-make check            # 规约、规范、strict、分层、密钥、变异、Go 测试/vet、前端构建、注入反例文件
-make check-security   # security_gate：SEC-05 密钥 + SEC-06 npm/govulncheck，命中非 0
-make grade            # 独立 Compose 项目 18 项（含 A15 异步、A16-A18 安全），生成 reports/teacher-*/ 报告
-python3 scripts/verify.py   # 迭代 1/2、第 8 课三条判据、第 9 课安全回归
-cd frontend/e2e && npx playwright test   # /assignments 提交并轮询
+make check            # 规约、规范、strict、分层、密钥、变异、Go 测试/vet、前端构建、API/异步/浏览器检查
+make check-security   # 安全门禁：密钥扫描 + HTTP 授权/Nonce/浏览器 + npm/govulncheck 依赖审计
+make grade            # 独立 Compose 项目 18 项隔离验收，生成 reports/teacher-*/ 报告
+python3 scripts/verify.py   # 登录/隔离/检索、第 8 课三条异步判据、第 9 课安全回归
+cd frontend/e2e && npx playwright test   # 桌面/H5 作业、材料契约、XSS 与任务审计端到端用例
 ```
 
-`.github/workflows/check.yml` 在每次 push 和 PR 上跑 `make check-security`、`make check`、`make grade` 和 `verify`（Compose + 三条异步判据 + 安全回归 + Playwright）；main 上 [run 44044051264](https://github.com/HanoFleet/teamwork/actions/runs/44044051264) 的 check/grade/verify 三个 job 均成功。
-
-`make check` 的 `spec_check.py` 检查活动 change `material-library`；归档的 async-grading/security-hardening 由 `openspec validate --all --strict` 和长期 specs 检查。`make check-security` 是真实门禁：假密钥 self-test 退出 1，正常仓库退出 0；Go 依赖由 `govulncheck` v1.9.0 在 Go 1.26.11 上复扫，有通报则退出 1。SEC-01～SEC-04、SEC-07/SEC-08 由 `verify.py` 和 `reports/` 复测。注入反例文件在 `make check` 的 `security_cases.py` 里检查。
-
-`make grade` 使用独立项目名、随机端口和随机口令，不修改正式数据；报告写入 `reports/teacher-*`，证据汇总在 [`docs/verification.md`](docs/verification.md) 与 [`docs/lesson-09/checklist.md`](docs/lesson-09/checklist.md)。
-
-## 规约入口
-
-### 当前：platform foundation（已归档）
-
-| 文件 | 内容 |
-| --- | --- |
-| [`proposal.md`](openspec/changes/archive/2026-10-28-establish-platform-foundation/proposal.md) | 为什么加固骨架、范围、放弃方案 |
-| [`design.md`](openspec/changes/archive/2026-10-28-establish-platform-foundation/design.md) | 分层、`/live`/`/health`、日志、停机、legacy 例外 |
-| [`specs/`](openspec/changes/archive/2026-10-28-establish-platform-foundation/specs/) | 7 条需求、19 个场景 |
-| [`tasks.md`](openspec/changes/archive/2026-10-28-establish-platform-foundation/tasks.md) | 9 条任务和验证证据 |
-
-### 已归档：async grading（第 8 课）
-
-| 文件 | 内容 |
-| --- | --- |
-| [`proposal.md`](openspec/changes/archive/2026-11-05-add-async-grading/proposal.md) | RabbitMQ、outbox、worker、202 + task_id、三条判据 |
-| [`design.md`](openspec/changes/archive/2026-11-05-add-async-grading/design.md) | 队列拓扑、状态机、事务序列、幂等键、失败分类 |
-| [`specs/async-grading/spec.md`](openspec/specs/async-grading/spec.md) | 10 条需求、32 个场景，已并入长期 spec |
-| [`tasks.md`](openspec/changes/archive/2026-11-05-add-async-grading/tasks.md) | 30 条任务全部勾选，`async-202` |
-
-### 已归档：security hardening（第 9 课）
-
-| 文件 | 内容 |
-| --- | --- |
-| [`proposal.md`](openspec/changes/archive/2026-11-17-harden-security/proposal.md) | CSRF、配置权限、技能入口、审计、注入反例、门禁和 SEC-08 |
-| [`design.md`](openspec/changes/archive/2026-11-17-harden-security/design.md) | 会话 token、审计表、catalog、技能包装、安全测试 |
-| [`specs/security-hardening/spec.md`](openspec/specs/security-hardening/spec.md) | 6 条需求、29 个场景，已并入长期 spec |
-| [`tasks.md`](openspec/changes/archive/2026-11-17-harden-security/tasks.md) | 40 条任务全部勾选 |
-
-逐节对照见 [`docs/lesson-09/checklist.md`](docs/lesson-09/checklist.md)。
-
-### 后续：material library（活动规约）
-
-| 文件 | 内容 |
-| --- | --- |
-| [`proposal.md`](openspec/changes/2026-10-14-upgrade-material-library/proposal.md) | 材料库、多格式、版本、回收站、阅读进度 |
-| [`design.md`](openspec/changes/2026-10-14-upgrade-material-library/design.md) | 迁移、抽取、先建后换、版本冲突、原文坐标 |
-| [`specs/`](openspec/changes/2026-10-14-upgrade-material-library/specs/) | 26 条需求、151 个场景 |
-| [`tasks.md`](openspec/changes/2026-10-14-upgrade-material-library/tasks.md) | 46 条任务，尚未勾选 |
+- `Makefile` 在 macOS/Linux 默认调用 `python3`（Windows 默认 `python`），可通过 `PYTHON=...` 覆写。
+- `.github/workflows/check.yml` 在每次 push 和 PR 上自动运行 `check`（含 `make check` + `make check-security`）、`grade`、`verify` 与 `delivery-candidate`（OCI 镜像构建与层扫描）。
+- `main` 分支已启用分支保护：要求 `check`、`grade`、`verify` 全部通过、至少 1 人 PR 批准、`enforce_admins=true`、禁止强推与删除分支（实查快照见 [`reports/test-runs/github-protection-20261206.json`](reports/test-runs/github-protection-20261206.json)）。`main` 最新 CI 全绿运行见 [run 47636574335](https://github.com/HanoFleet/teamwork/actions/runs/47636574335)。
 
 ## 接口与语义
 
 | 方法与路径 | 说明 |
 | --- | --- |
-| `GET /live` | 存活；不访问依赖，200 `{status:"ok",version,time}` |
-| `GET /health` | 就绪；检查 MySQL、Qdrant、嵌入，200 `ready` / 503 `not_ready` |
-| `GET /ready` | `/health` 别名 |
-| 现有 `/api/login`、`/api/materials`、`/api/search`、`/api/ask` | 保持迭代 1/2 行为；本阶段不改业务 |
-| 第 8 课异步批改 | `GET /api/assignments`、`POST /api/assignments/{id}/submissions`、`POST /api/submissions/{id}/grade` 返回 202 + `task_id`、`GET /api/tasks/{task_id}` 只读查询 |
-| 第 9 课安全配置 | `GET/PATCH /api/skills`、`GET/PATCH /api/assistants`、`POST /api/skills/{key}/run`、`GET /api/audit-logs`（教师） |
+| `GET /live`、`GET /health`、`GET /ready` | 存活与就绪探针（拒绝 query 返回 400，非 GET 返回 405） |
+| `POST /api/login`、`POST /api/logout`、`GET /api/me`、`GET /api/csrf-nonce` | 会话认证（HttpOnly Cookie + Bearer JWT）与 60 秒一次性 CSRF Nonce |
+| `GET/POST /api/materials`、`GET /api/materials/{id}[/file]`、`POST /api/materials/{id}/reindex` | 教师上传 `.txt`/`.md`、本班读取下载与重建索引（跨班同形 404） |
+| `POST /api/search`、`POST /api/ask` | 本班 keyword/vector/hybrid 可追溯检索与无依据拒答问答 |
+| `GET /api/assignments`、`POST /api/assignments/{id}/submissions`、`POST /api/submissions/{id}/grade`、`GET /api/tasks/{task_id}` | 异步批改：首次 202 + `task_id`，已有结果 200，只读轮询 |
+| `GET/PATCH /api/submissions/{id}/grade-result` | 查询批改结果与教师 CAS 覆写改分（教师改分优先于模型迟到结果） |
+| `GET/PATCH /api/skills`、`GET/PATCH /api/assistants`、`POST /api/skills/{key}/run`、`GET /api/audit-logs` | 教师配置管理、受控技能入口（`grade`/`guide`/`explain`）与七列审计查询 |
 
-`/health` 和 `/ready` 拒绝 query 参数（400），非 GET 返回 405；未知 `/api/*` 返回 404；未登录业务接口返回 401。
-
-## 工程规范（八类）
+## 工程规范（八类）与七类核查清单
 
 | 规范 | 文件 | 检查方式 |
 | --- | --- | --- |
 | 产品设计（含前端） | [`docs/standards/01-product.md`](docs/standards/01-product.md) | 路由清单、四态、术语、键盘与断点 |
-| 后端开发 | [`docs/standards/02-backend.md`](docs/standards/02-backend.md) | 分层、错误码、幂等、分页、迁移 |
-| 安全开发 | [`docs/standards/03-security.md`](docs/standards/03-security.md) | 默认拒绝、越权、密钥、输入输出 |
+| 后端开发 | [`docs/standards/02-backend.md`](docs/standards/02-backend.md) | 分层、错误码、幂等、事务、迁移 |
+| 安全开发 | [`docs/standards/03-security.md`](docs/standards/03-security.md) | 默认拒绝、越权、密钥、输入输出、CSRF |
 | 测试 | [`docs/standards/04-testing.md`](docs/standards/04-testing.md) | 三层用例、场景追溯、数据隔离、门禁 |
 | 部署运维 | [`docs/standards/05-ops.md`](docs/standards/05-ops.md) | 镜像、`/live`/`/health`、日志、回滚 |
 | AI 应用 | [`docs/standards/06-ai.md`](docs/standards/06-ai.md) | 无依据拒答、提示词版本、超时降级 |
 | 数据 | [`docs/standards/07-data.md`](docs/standards/07-data.md) + [`docs/data-dictionary.md`](docs/data-dictionary.md) | 命名审计、迁移、敏感分级、删除副本 |
 | 评审与完成定义 | [`docs/standards/08-review.md`](docs/standards/08-review.md) | DoD、门禁、证据、提交信息 |
 
-常驻入口：`AGENTS.md` 和 `.cursor/rules/campusclaw-standards.mdc`；按动作执行的步骤在 `.cursor/skills/campusclaw-engineering/SKILL.md`。
+常驻规则与七类核查清单入口：[`AGENTS.md`](AGENTS.md)、[`.cursor/rules/campusclaw-standards.mdc`](.cursor/rules/campusclaw-standards.mdc)、[`.cursor/rules/remediation-review.mdc`](.cursor/rules/remediation-review.mdc)；工程技能：[`.cursor/skills/campusclaw-engineering/SKILL.md`](.cursor/skills/campusclaw-engineering/SKILL.md)；结构自查脚本：[`scripts/spec_check.py`](scripts/spec_check.py) 与 [`scripts/standards_check.py`](scripts/standards_check.py)。
 
 ## 仓库结构
 
 ```text
 .
-├── SPEC.md                     本次提交的一页入口
+├── report.md                   第 11 课最终项目报告
+├── SPEC.md                     课程规约总入口
 ├── README.md                   本文件
-├── AGENTS.md                   项目规则
+├── AGENTS.md                   项目规则与七类核查清单
 ├── Makefile                    up / check / check-security / grade
-├── docker-compose.yml          web / api / db / qdrant / rabbitmq / worker（仅 web 映射宿主端口）
+├── docker-compose.yml          web / api / db / qdrant / rabbitmq / worker（仅 web 映射端口）
 ├── .env.example                环境变量模板，只写键名和占位
 ├── LICENSE                     未选择许可证说明
-├── backend/                    Go api 与 worker：cmd/server、cmd/worker、
-│                               httpapi、grading、queue、outbox、worker、
-│                               retrieval、db、config、auth、health、logging、lifecycle
-├── frontend/                   React 18 + Vite 8 + Nginx
-├── deploy 相关                 各 Dockerfile 与 Nginx 配置
-├── scripts/
-│   ├── check.sh                完整门禁
-│   ├── acceptance.py           隔离验收与报告
-│   ├── grade.sh                验收入口
-│   ├── layer_check.py          分层静态检查
-│   ├── secret_scan.py          工作树和历史密钥扫描
-│   ├── mutation.py             分层门禁变异验证
-│   ├── spec_check.py           规约结构自查
-│   ├── standards_check.py      八类规范自查
-│   ├── verify.py               迭代 1/2、第 8 课判据、第 9 课安全回归
-│   ├── async_test.py           第 8 课三条判据
-│   ├── security_test.py        第 9 课 SQLi/XSS/CSRF/配置/审计
-│   ├── security_gate.py        SEC-05/06 门禁与红绿自测
-│   ├── security_static.py      前端 token/raw HTML 静态检查
-│   ├── sec08_experiment.py     SEC-08 四步实验
-│   └── ci_env.py               CI verify job 隔离环境
-├── apitest/cases/async/        第 8 课三条判据用例说明
-├── apitest/cases/security/     第 9 课安全反例说明
-├── frontend/e2e/               Playwright /assignments 测试
-├── reports/                    第 8/9 课实际证据与复评记录
-├── docs/
-│   ├── lesson-07/verification.md + teacher-report.html/json
-│   ├── lesson-08/self-check.md  第 8 课 10 行自查映射
-│   ├── lesson-08/security-inventory.md  受保护/写入接口清单
-│   ├── lesson-09/checklist.md  第 9 课七节对照
-│   ├── lesson-09/sec08/        SEC-08 素材
-│   ├── standards/01-08
-│   ├── data-dictionary.md
-│   ├── 阶段一-交付说明.md
-│   ├── 项目启动-四步核对.md
-│   └── 个人贡献记录.md
-├── openspec/
-│   ├── specs/                  platform-foundation、auth-upload、knowledge-retrieval、
-│   │                           async-grading、security-hardening
-│   └── changes/
-│       ├── archive/            foundation、async-grading、security-hardening
-│       └── 2026-10-14-upgrade-material-library/  后续材料库
-└── archive/
-    ├── campusclaw-baseline.zip 基线历史快照
-    └── README.md               归档说明
+├── backend/                    Go api 与 worker
+├── frontend/                   React 18 + Nginx + Playwright e2e
+├── monitoring/                 Prometheus / Grafana / Alertmanager / 内部告警接收器
+├── apitest/cases/              第 8 课异步判据与第 9 课 SQLi/XSS/CSRF 反例
+├── scripts/                    门禁、验收、压测、观测、密钥扫描与镜像交付脚本
+├── tests/                      安全单测、性能诊断、回归脚本与干净克隆实测证据
+├── reports/                    审核记录、高风险三查、压测、反馈、先红后绿与第 11 课交付证据
+├── deliverables/               录屏脚本与测试汇报大纲
+├── docs/                       八类规范、数据字典、课次自查与贡献记录
+├── openspec/                   长期 specs 与各课次 change（已归档 + 第 10 课增量）
+└── archive/                    基线历史快照
 ```
 
 ## 第一次提交检查
@@ -200,22 +125,18 @@ cd frontend/e2e && npx playwright test   # /assignments 提交并轮询
 | LICENSE 或“未选择”说明 | 有；见下面“许可证” |
 | 协作约定写进 README | 有；主干唯一、变更命名、提交依据、每人跑通、密钥边界 |
 | `.env.example` 只写键名和占位 | 有 |
-| 变更目录按 `YYYY-MM-DD-英文名` 命名 | 有；foundation、material-library、async-grading 都带日期 |
+| 变更目录按 `YYYY-MM-DD-英文名` 命名 | 有；由 `scripts/spec_check.py` 校验 |
 | 归档后的规约能在主干检索到 | 有；`openspec/specs/` 和 `openspec/changes/archive/` |
-| 第 8 课 10 行自查有规约映射 | 有；`docs/lesson-08/self-check.md`；角色二已实现，角色三验收待执行 |
-| 全部提交历史检索不到密钥 | `make check` 的 `secret_scan.py` 已扫描工作树和历史 |
-| 主干保护、直接推送被拒绝 | 需在 GitHub 仓库设置中开启；功能开发走 `change/<change-name>` |
-| 每位成员独立克隆跑通 | 待组员按 README 各自执行一次 |
+| 全部提交历史检索不到密钥 | `make check` / `make check-security` 的 `secret_scan.py` 全量扫描工作树、历史与镜像 |
+| 主干保护、直接推送被拒绝 | 已在 GitHub 开启（`check`/`grade`/`verify` + 1 人批准 + `enforce_admins=true`） |
+| 干净克隆独立跑通 | 已完成；记录见 `tests/evidence/business-clean-clone-20261204.md` 与 `mysql-clean-clone-20261204.md` |
 
 ## 协作约定
 
-- **主干唯一**：`main` 是唯一主干；功能开发在 `change/<change-name>` 分支，评审后合并。开始写功能代码后，`main` 设保护规则，直接推送应被拒绝。
+- **主干唯一**：`main` 是唯一主干且已开启保护规则；所有改动通过独立分支发 PR，经 CI 全绿与评审批准后合并。
 - **每次改动一条变更**：命名 `YYYY-MM-DD-短横小写英文名`；验收通过后归档，归档规约并入 `openspec/specs/`。
 - **提交信息写依据**：`<type>(<capability>): <task-id> <一句话>`，正文含 `Change:`、`Task:`、`Spec:`、`Verify:`。
-- **每人克隆跑通**：每位成员按 README 从零启动并确认 `/live` 与 `/health`。
-- **分工不是各写各的**：角色一、二、三只是评审和交付责任，规约、规范、骨架由全组一起定、一起评审。
 - **密钥边界**：只放 `.env.example`；密钥不进代码、镜像、前端构建、日志、问题单和截图；泄露立即轮换并重写历史。
-- **归档**：全部验收通过后才合并 delta 并归档；归档后 `openspec/specs/` 是长期事实来源。
 
 ## 许可证
 
@@ -224,5 +145,4 @@ cd frontend/e2e && npx playwright test   # /assignments 提交并轮询
 ## 链接
 
 - 团队仓库：https://github.com/HanoFleet/teamwork
-- 第 7 课案例：https://devops.hello1023.com/课件/第7课-课件-小组项目启动/pages/case.html
-- 第 8 课任务清单：https://devops.hello1023.com/课程任务清单-第8课.html
+- 课程主页：https://devops.hello1023.com/

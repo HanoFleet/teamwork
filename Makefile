@@ -9,7 +9,11 @@ down:
 logs:
 	docker compose logs -f api
 
+ifeq ($(OS),Windows_NT)
 PYTHON ?= python
+else
+PYTHON ?= python3
+endif
 
 check:
 	$(PYTHON) scripts/phase23/gates.py check
@@ -18,10 +22,10 @@ check-security:
 	$(PYTHON) scripts/phase23/gates.py security
 
 check-security-assets:
-	python3 scripts/security_gate.py --assets-only
+	$(PYTHON) scripts/security_gate.py --assets-only
 
 acceptance:
-	python3 scripts/acceptance.py
+	$(PYTHON) scripts/acceptance.py
 
 grade:
 	sh scripts/grade.sh

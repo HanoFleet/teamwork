@@ -100,20 +100,21 @@ def main() -> int:
 
     data_dict = read(ROOT / "docs" / "data-dictionary.md")
     for table in [
-        "schema_migrations",
-        "login_failures",
+        "classes",
+        "users",
+        "sessions",
+        "csrf_nonces",
         "materials",
-        "material_versions",
         "knowledge_entries",
         "knowledge_chunks",
-        "tags",
-        "material_reads",
-        "favorites",
+        "assignments",
         "submissions",
         "grade_tasks",
         "outbox_messages",
         "grade_results",
+        "assignment_hint_catalogs",
         "audit_logs",
+        "skill_observations",
         "assistants",
         "skills",
     ]:

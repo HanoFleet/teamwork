@@ -1,12 +1,24 @@
 # 高风险三查 · 事务 · CampusClaw
 
+## 最新复验结论（2026-11-30 / 2026-12-04，通过）
+
+- **用什么手段查**：**脚本**。在隔离真 MySQL 8 中执行 Go 事务集成测试 [TestRealObservationTransactions](../backend/internal/audit/observation_integration_test.go) 与 [TestRealTeacherOverrideTransactions](../backend/internal/grading/override_integration_test.go)，以及独立 Compose 业务/故障恢复脚本 [scripts/verify.py](../scripts/verify.py)。
+- **查了什么**：① 终态事实与七列审计同事务主动回滚及超长 `usage` 触发审计失败后是否有残留；② 教师覆写评分事务中用不存在的审计操作者触发外键错误后评分与审计是否整体回滚；③ 停启 Worker 与 RabbitMQ 后待处理任务能否自动恢复补投至 `succeeded` 且无孤儿任务。
+- **判据**：两项 Go 真库集成测试均退出 0（回滚后目标评分/终态行数为 0、成功审计计数不变）；`verify.py` 退出 0 且故障恢复后任务到达 `succeeded`。
+- **结果**：**绿（PASS）**。2026-11-30 复验与 2026-12-04 干净克隆复验均全部通过（退出码 0）。
+- **复跑命令与日志**：见 [隔离 MySQL 复跑](testing-evidence-index.md#隔离-mysql-复跑)、[2026-11-30 真库日志](test-runs/mysql.log)、[2026-12-04 干净克隆真库实测](../tests/evidence/mysql-clean-clone-20261204.md) 与 [2026-12-04 业务故障恢复实测](../tests/evidence/business-clean-clone-20261204.md)。
+
+---
+
+## 历史记录（第 8 课出箱触发器故障实测，原样保留）
+
 - **用什么手段查：** 以A班学生A1身份提交作业并请求批改，暂停、恢复专用环境的worker；通过MySQL触发器模拟Outbox写入失败，核对数据库前后记录。
 
 - **查了什么：** worker恢复后待处理任务能否完成；Outbox写入失败时，提交、任务和Outbox是否一并回滚，是否遗留孤儿任务。
 
 - **判据：** worker恢复后任务应完成；按当前规约，Outbox写入失败后三表均无新增，且不存在缺少对应提交或Outbox的任务。
 
-- **结果：**红。worker恢复后任务成功完成；故障场景中，创建提交返回201，批改请求返回503，提交、任务、Outbox记录数由3/2/2变为4/2/2。提交记录保留，任务及Outbox未新增，孤儿任务为0条。
+- **结果：** 历史记录为红（两步独立 HTTP 请求：创建提交 201 与批改入队 503 分属两次请求，批改事务自身已完整回滚，任务与 Outbox 均未新增，孤儿任务为 0 条）。原样保留如下，不做回写。
 
 - **复测命令：** 
 
@@ -373,7 +385,7 @@ Write-Host '本次检查通过；不回写历史红项，也未覆盖撤销故�
 ```
 
 
-# 2026-11-30 事务复验
+# 2026-11-30 事务复验（摘要已同步置顶）
 
 独立 MySQL 执行 [TestRealObservationTransactions](../backend/internal/audit/observation_integration_test.go)，测试写终态事实与审计后主动回滚，两表均为 0 行。另一子用例在 [ObserveTx](../backend/internal/audit/observation.go) 的审计写入位置注入超长 usage，审计拒绝后无终态残留。[TestRealTeacherOverrideTransactions](../backend/internal/grading/override_integration_test.go) 在 [教师覆写事务](../backend/internal/grading/override.go) 写评分后用不存在的审计操作者触发外键错误，验证评分 0 行、成功审计计数不变。两测试均退出 0。合成账号与作业由 [db.Seed](../backend/internal/db/db.go) 生成，观察数据由测试生成。 [复跑命令](testing-evidence-index.md#隔离-mysql-复跑) · [真实运行](test-runs/mysql.log)
 

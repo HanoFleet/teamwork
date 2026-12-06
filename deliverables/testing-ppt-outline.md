@@ -32,8 +32,8 @@
 ## 第 4 页 · 门禁状态与一次返工（25 秒）
 
 - **评分项** §5 门禁与演示，§6 复盘。
-- **上屏文案** “CI `843d7d3`｜check、grade、verify、delivery-candidate 四个 job 全绿。main｜公开 API 显示保护关闭，必需检查为空，待所有者开启。返工｜历史 20 并发：查询 P95 99.87 → 67.06 ms。”
+- **上屏文案** “CI `b8e6610`｜check、grade、verify、delivery-candidate 四个 job 全绿。main｜已开启分支保护（check/grade/verify 必过 + 1 人批准 + 管理员同受约束）。返工｜历史 20 并发：查询 P95 99.87 → 67.06 ms。”
 - **布局与图表** 左侧三行状态卡展示本地命令、同 SHA CI、分支规则。右侧同参 P95 双柱图标注查询端点、并发数和历史候选。
-- **截图与获取** 打开 Actions run `46622667855` 的四个成功 job 和索引里的 GitHub API 收据，截门禁步骤及保护字段。用 [历史红绿](../reports/gate-red-green.md) 截合成密钥扫描 1→0，并在角标注明临时仓库。P95 从 [冻结性能窗口](../reports/lesson11/performance/README.md) 取值。
+- **截图与获取** 打开 Actions run `47636574335` 的四个成功 job 和 [2026-12-06 GitHub 保护快照](../reports/test-runs/github-protection-20261206.json)，截门禁步骤及保护字段。用 [历史红绿](../reports/gate-red-green.md) 截合成密钥扫描 1→0，并在角标注明临时仓库。P95 从 [冻结性能窗口](../reports/lesson11/performance/README.md) 取值。
 - **业务与测试代码** [MySQL 池设置](../backend/internal/db/db.go) / [连接复用集成测试](../backend/internal/db/idle_pool_integration_test.go)，[工作流](../.github/workflows/check.yml) / [门禁入口](../scripts/phase23/gates.py)。
-- **讲稿** “本地两个门禁有独立退出码；同一提交的 GitHub Actions 已跑完 check、验收、异步回归和候选镜像，四个 job 都成功。公开设置显示 main 还没有必需检查，需由所有者补上。性能返工则从连接重建定位到空闲池，用同参窗口复验了 P95。”
+- **讲稿** “本地两个门禁有独立退出码；同一提交的 GitHub Actions 已跑完 check、验收、异步回归和候选镜像，四个 job 都成功。`main` 分支已开启必需检查和 1 人审批保护，管理员同样受约束。性能返工则从连接重建定位到空闲池，用同参窗口复验了 P95。”
