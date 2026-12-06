@@ -1,0 +1,55 @@
+{
+  "observed_at": "2026-12-06T12:35:00+08:00",
+  "repo": "HanoFleet/teamwork",
+  "source": "gh api repos/HanoFleet/teamwork/branches/main/protection && gh run list -R HanoFleet/teamwork --branch main -L 5",
+  "branch_protection": {
+    "branch": "main",
+    "protected": true,
+    "required_status_checks": {
+      "strict": false,
+      "contexts": [
+        "check",
+        "grade",
+        "verify"
+      ]
+    },
+    "required_pull_request_reviews": {
+      "dismiss_stale_reviews": true,
+      "require_code_owner_reviews": false,
+      "require_last_push_approval": false,
+      "required_approving_review_count": 1
+    },
+    "enforce_admins": true,
+    "allow_force_pushes": false,
+    "allow_deletions": false
+  },
+  "latest_main_runs": [
+    {
+      "id": 47636574335,
+      "event": "push",
+      "head_sha": "b8e66105c9ec726808dd8201eed2fbb1dba68bb9",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/HanoFleet/teamwork/actions/runs/47636574335",
+      "created_at": "2026-12-06T10:05:38Z"
+    },
+    {
+      "id": 47635374949,
+      "event": "push",
+      "head_sha": "40b95f722e8cc406f753040dce95a6c0a9cefecc",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/HanoFleet/teamwork/actions/runs/47635374949",
+      "created_at": "2026-12-06T09:52:01Z"
+    },
+    {
+      "id": 47633821112,
+      "event": "push",
+      "head_sha": "ad907bad59b73763d7cf86f449f5bb97565093a1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/HanoFleet/teamwork/actions/runs/47633821112",
+      "created_at": "2026-12-06T09:34:18Z"
+    }
+  ]
+}

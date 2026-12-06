@@ -6,24 +6,25 @@
 
 ## 当前状态
 
-角色二已在 2026-11-06 跑过第 8 课三条判据；2026-11-17 已完成第 9 课安全加固并跑了 `verify.py`、`make grade` 18/18、Playwright 和 `security_gate` 红绿；CI run 44044051264 的 check/grade/verify 全绿。人工独立复评仍待角色三。当前证据：
+已完成第 7–11 课全部主线验证与归档；`main` 分支已启用保护（必需检查 `check`/`grade`/`verify` + 1 人批准 + `enforce_admins=true`），最近一次全绿 CI 运行见 [run 47636574335](https://github.com/HanoFleet/teamwork/actions/runs/47636574335)。根目录核心报告与证据文件如下：
 
 | 文件 | 内容 |
 | --- | --- |
-| `async-grading.md` | 判据一 P95、判据二停 worker、观测值与复跑命令 |
-| `risk-concurrency.md` | 重复提交/重复投递只出一份结果 |
-| `risk-transaction.md` | 提交/任务/outbox 同事务、停消费者恢复、无孤儿任务 |
-| `risk-authz.md` | SEC-02 跨班一条，命令可原样复跑 |
-| `security-precheck.md` | SEC-01～SEC-07 三段式记录与红/绿判定 |
-| `security-baseline.md` | 密钥扫描、依赖审计基线 |
-| `review-01.md` | 第 8 课交叉评审“手段/查了什么/判据/结果” |
-| `security-fix-log.md` | 第 9 课 SEC-03/04/07/08 红→绿对照 |
-| `gate-red-green.md` | `security_gate.py` 假密钥红项与正常绿项 |
-| `sec08-experiment.md` | SEC-08 四步实验实际现象 |
-| `review-02.md`、`review-03.md` | AI 自审/脚本复现记录（不冒充人工） |
-| `e2e-playwright.md` | `/assignments` 提交并轮询到 succeeded |
-| `govuln-disposition.md` | 第 9 课 Go 依赖升级和清零后的扫描 |
-| `xss-page-source.md` | `/materials` 列表页脚本标题的页面源码 |
+| `review-01.md` | 第 8 课人工交叉评审（李同学、韩同学独立复现 SEC-01/02） |
+| `review-02.md` | 第 9 课 AI 自审（规约与代码安全核对） |
+| `review-03.md` | 第 9 课脚本复现 + 2026-11-30/12-01 镜像层扫描修复与 CI 验证 |
+| `review-04.md` | 脚本发现前端高危依赖与 outbox 锁等待返工评审索引 |
+| `review-05.md` | 告警内部接收风险取舍的人工确认评审记录（附规约与回归用例） |
+| `review-07-lesson11.md` | 第七批 Codex 自审 + 脚本发现健康检查夹具误报与修复复验 |
+| `risk-concurrency.md` | 高风险三查 · 并发（真 MySQL 20 并发幂等 + 历史 8 并发与重投） |
+| `risk-transaction.md` | 高风险三查 · 事务（真 MySQL 审计失败回滚 + 历史出箱故障记录） |
+| `risk-authz.md` | 高风险三查 · 权限（跨班 404/检索隔离 + 同班他人同形 404） |
+| `gate-red-green.md` | 安全门禁先红后绿证据（假密钥退出 1 → 正常退出 0） |
+| `bench.md` | 第 10 课三接口同参压测与 MySQL 空闲连接池 5→10 优化前后对照 |
+| `feedback.md` | 真实使用、干净克隆实测与交叉复现反馈记录及改进去向 |
+| `async-grading.md` | 第 8 课判据一 P95、判据二停 worker、观测值与复跑命令 |
+| `security-precheck.md`、`security-fix-log.md`、`security-baseline.md`、`sec08-experiment.md`、`govuln-disposition.md`、`xss-page-source.md`、`e2e-playwright.md` | 第 8–9 课安全自查、修复对照、依赖审计、SEC-08 与 XSS/Playwright 证据 |
+| `testing-evidence-index.md`、`lesson11/`、`test-runs/` | 第 11 课测试证据索引、66 项整改摘录、性能原始窗口与 GitHub 保护快照 |
 
 ## 目录规则
 

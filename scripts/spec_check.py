@@ -79,16 +79,6 @@ CHANGE_RULES: dict[str, dict[str, object]] = {
         "anchors": ["100ms", "20", "L9-DEP-001", "179.6", "503"],
         "min_tasks": 5,
     },
-    "2026-10-14-upgrade-material-library": {
-        "capabilities": [
-            "platform-foundation",
-            "material-library",
-            "auth-upload",
-            "knowledge-retrieval",
-        ],
-        "anchors": ["20", "800", "80", "0.35", "k=60", "409", "413", "503"],
-        "min_tasks": 20,
-    },
     "2026-11-17-harden-security": {
         "capabilities": ["security-hardening"],
         "anchors": ["CSRF", "audit_logs", "skill_key", "csrf_token", "security_gate", "SEC-08"],

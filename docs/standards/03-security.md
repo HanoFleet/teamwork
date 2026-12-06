@@ -18,11 +18,11 @@
 - 身份：`teacher` 和 `student` 两种角色；班级只来自服务端会话，请求里的 `class_id`、`user_id`、`role` 一律不采信。
 - 会话：网页使用 `HttpOnly`、`SameSite=Lax` 的 Cookie；Bearer 令牌只给 curl 和 `verify.py`；网页不写 `localStorage`。
 - 跨班、同班他人私有、已删除、非法 id 和不存在 id 都返回同形 404；响应不泄露资源是否存在。
-- 口令用 bcrypt 存储；登录失败计数在 `login_failures`；锁定 5 次/15 分钟（可配置）。
-- 上传：白名单 `.txt/.md/.pdf/.docx/.pptx`；PDF 校验 `%PDF-`；DOCX/PPTX 限制 ZIP 条目 2000、解压 100 MiB；上传目录不是静态资源。
+- 口令用 bcrypt 存储；登录失败按阈值锁定（默认 5 次/15 分钟，通过环境变量配置）。
+- 上传：白名单 `.txt/.md`，限制单文件大小 `MAX_UPLOAD_BYTES`；上传目录不是静态资源；下载按附件返回。
 - 模型调用：只把本班检索到的切片和用户问题交给对话网关；客户端构造的 `system` 消息丢弃；没有依据不生成。
-- 出站：只连 `.env` 里的 MySQL、Qdrant、嵌入/对话网关；不接受用户提供的 URL 或回调地址。
-- 第 9 课新增：Cookie 写请求必须带会话级 `X-CSRF-Token`；Bearer 免 token；跨源 Origin/Referer 403；教师配置接口学生 403，助手跨班 404；安全事件落 `audit_logs`。
+- 出站：只连 `.env` 里的 MySQL、Qdrant、RabbitMQ、嵌入/对话网关；不接受用户提供的 URL 或回调地址。
+- 第 9–10 课新增：Cookie 写请求必须带会话级 `X-CSRF-Token`（配置写操作额外要求 60 秒一次性 `X-CSRF-Nonce`）；Bearer 免 token；跨源 Origin/Referer 403；教师配置接口学生 403，助手跨班 404；安全事件落 `audit_logs`。
 
 ## 规范条目
 

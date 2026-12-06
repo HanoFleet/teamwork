@@ -13,8 +13,8 @@
 
 ## 项目事实
 
-- 当前 change：`2026-10-14-upgrade-material-library`，阶段一只交付规约和规范，不实现业务代码。
-- 规约门禁：`npx -y @fission-ai/openspec@1.15.0 validate 2026-10-14-upgrade-material-library --strict`。
+- 已归档主线 change：`2026-09-23-add-auth-rbac-class-knowledge`、`2026-09-28-add-traceable-vector-retrieval`、`2026-10-28-establish-platform-foundation`、`2026-11-05-add-async-grading`、`2026-11-17-harden-security`、`2026-11-18-fix-lesson9-retest`、`2026-11-18-observe-enqueue-latency`；第 10 课整改与观测/交付 change 见 `openspec/changes/`。
+- 规约门禁：`npx -y @fission-ai/openspec@1.15.0 validate --all --strict`。
 - 结构门禁：`python3 scripts/spec_check.py`、`python3 scripts/standards_check.py`。
 - 实现门禁：`go test ./...`、`python3 scripts/verify.py`、`npx playwright test`、`docker compose config`。
 - 证据目录：`docs/verification.md`、`docs/阶段一-交付说明.md`、`docs/项目启动-四步核对.md`。
@@ -26,7 +26,7 @@
 | --- | --- | --- | --- |
 | 完成定义（DoD） | 一次变更完成必须同时满足：① 对应 Scenario 全部满足；② 用例通过；③ 门禁通过；④ 文档同步；⑤ 验证记录归档。五项写在本文件，逐条勾选 | 只凭“代码写完了”会把未验证的变更当成完成 | 打开 `tasks.md` 和 `docs/verification.md`，五项缺一即未完成 |
 | 门禁命令 | 合并前必跑：规约校验、两个结构自查、`go test ./...`、`python3 scripts/verify.py`、`npx playwright test`、`docker compose config`；任何一项非零退出即阻断 | 放水一次，后面所有“通过”都不可信 | CI 或本地记录命令和退出码；不得跳过钩子或改低阈值 |
-| 变更规模 | 一次变更不超过一个 capability 或一组任务；foundation 已归档；material-library 是下一个大 change，后续功能必须再拆 | 超大变更无法评审，也无法定位故障 | 新 change 超过 1 个 capability 或 30 条需求时，先拆分 |
+| 变更规模 | 一次变更不超过一个 capability 或一组任务；所有课程能力按课次独立拆 change 评审并入主干 | 超大变更无法评审，也无法定位故障 | 新 change 超过 1 个 capability 或 30 条需求时，先拆分 |
 | 评审检查表 | 人工看：边界、失败路径、权限、数据变化、文案、证据；工具看：格式、错误码、密钥、依赖、测试结果 | 只靠工具会漏业务判定，只靠人会漏格式和密钥 | 每次评审填表，逐项写“通过/不通过/不适用” |
 | 责任人 | 作者负责当天修复失败用例和评审意见；评审人 24 小时内给出结论；验收人只认可复现证据 | 没有时限的评审会无限拖延 | 记录提交时间、评审时间、修复时间 |
 | 例外 | 例外写入本规范或对应 change 的 `design.md`，写明原因、影响、替代检查和失效时间；口头豁免无效 | 例外留在会话里，下次没人知道 | 搜 `例外` 关键字；无书面记录即违规 |
@@ -38,12 +38,12 @@
 ## 提交信息示例
 
 ```text
-feat(material-library): 2.4 上传写入 v1 并异步入队
+feat(async-grading): 2.4 提交与任务同事务写入 outbox
 
-Change: 2026-10-14-upgrade-material-library
+Change: 2026-11-05-add-async-grading
 Task: 2.4
-Spec: material-library/批量上传与索引进度
-Verify: go test ./internal/httpapi/... && python3 scripts/verify.py
+Spec: async-grading/事务性发件箱与可靠补投
+Verify: go test ./internal/grading/... && python3 scripts/verify.py
 ```
 
 ## 本课最小集合
