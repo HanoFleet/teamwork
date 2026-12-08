@@ -1,6 +1,6 @@
 # 项目报告·CampusClaw
 
-- 项目：CampusClaw——课程作业批改与答疑系统
+- 项目：CampusClaw——中小学异步作业批改与答疑系统
 - 成员与分工：
   - 李斯坦（Git 账号 `李斯坦`）：规约与规范、骨架与镜像扫描修复——集中提交在 `openspec/`、`docs/standards/`、`.cursor/rules/`、`scripts/secret_scan.py`
   - 韩雅慧（Git 账号 `韩雅慧` / 仓库维护账号 `HanoFleet`）：系统开发、安全修复与主干保护治理——集中提交在 `backend/`、`frontend/`、`scripts/`
